@@ -86,6 +86,8 @@ function showBoard() {
   fill($("alive"), state.alive);
   fill($("dead"), state.dead);
   $("epitaph").textContent = player.alive ? "" : t("epitaph", player.nickname, formatScore(player.score));
+  $("epitaph").classList.remove("taunt");
+  $("restart").hidden = player.alive;
   $("back").hidden = !player.alive;
   $("retry").hidden = player.alive || !state.tester;
   show("board");
@@ -137,13 +139,13 @@ async function reveal(chosen) {
   tensionSounds(); // a little longer than the waits below
   show("reveal");
   say(t("yourOdds", formatOdds(chosen)));
-  await wait(1500);
+  await wait(3000);
   say(t("like", first), "example");
-  await wait(2700);
+  await wait(5400);
   say(t("or", second), "example");
-  await wait(2700);
+  await wait(5400);
   say(t("decided"));
-  await wait(2200);
+  await wait(4400);
   verdictSounds(player.alive);
   $("reveal").className = player.alive ? "lives" : "dies";
   say(t(player.alive ? "alive" : "dies"), "verdict");
@@ -239,14 +241,22 @@ $("game").onsubmit = async (e) => {
 };
 
 $("show-board").onclick = () => refresh(true);
+// It only looks like a restart. The dead get mocked, one line per click.
+let taunts = 0;
+$("restart").onclick = () => {
+  $("epitaph").textContent = t("taunts")[taunts++ % t("taunts").length];
+  for (const [id, name] of [["epitaph", "taunt"], ["restart", "denied"]]) {
+    $(id).classList.remove(name);
+    void $(id).offsetWidth; // restarts the animation on repeated clicks
+    $(id).classList.add(name);
+  }
+};
 let copiedTimer;
 $("share").onclick = async () => {
   const link = `${location.origin}/`;
   // If the browser refuses to copy, the bubble shows the link itself.
   const copied = await navigator.clipboard.writeText(link).then(() => true, () => false);
   $("copied").textContent = copied ? t("copied") : link;
-  $("share").classList.remove("done");
-  void $("share").offsetWidth; // restarts the animation on repeated clicks
   $("share").classList.add("done");
   clearTimeout(copiedTimer);
   copiedTimer = setTimeout(() => {

@@ -70,7 +70,7 @@ function play(name, at = 0, rise = 0.02) {
     gain.gain.setValueAtTime(volume * 0.15, when);
     gain.gain.linearRampToValueAtTime(volume, when + Math.min(rise, buffer.duration / 2));
     if (!loop) {
-      gain.gain.setValueAtTime(volume, when + buffer.duration * 0.8);
+      gain.gain.setValueAtTime(volume, when + buffer.duration - Math.min(1, buffer.duration / 5));
       gain.gain.linearRampToValueAtTime(0, when + buffer.duration);
     }
     source.connect(gain);
@@ -115,10 +115,10 @@ export function storySounds() {
   change([], 0.3);
   scene = [
     play("lampa", 0, 3),
-    play("koraci-tvoji", 0.4),
-    play("nalet-vjetra", 6.8),
-    play("koraci-neznanca", 7.8, 4),
-    play("pojava", 9.2),
+    play("koraci-tvoji", 1),
+    play("nalet-vjetra", 14),
+    play("koraci-neznanca", 15.5, 4),
+    play("pojava", 19.5),
   ];
 }
 
@@ -132,7 +132,7 @@ export function tensionSounds() {
   start();
   setWind(0);
   change([], 0.3);
-  scene = [play("srce", 0, 5), play("disanje", 0.3, 4), play("napetost", 0, 5)];
+  scene = [play("srce", 0, 9), play("disanje", 0.3, 8), play("napetost", 0, 9)];
 }
 
 export function verdictSounds(alive) {

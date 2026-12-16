@@ -59,6 +59,7 @@ Ako se `DEVICE_SECRET` promijeni, igra zaboravlja sve otiske uređaja.
 - **Priča:** prvo što vidi svaki živi ili novi igrač pri otvaranju igre. Dodir prikazuje cijeli tekst odjednom.
 - **Ime, igra, otkrivanje, ljestvica.** Mrtvi igrač odmah vidi ljestvicu.
 - **Zvuk:** snimke su u `public/audio/`, s izvorima u `izvori.txt`. Raspored i glasnoća su u `public/sound.js`. Gumb gore lijevo gasi zvuk.
+- **Lažni restart:** ikona uz ljestvicu mrtvima samo odgovori porugom. Ne pokreće novu igru.
 - **Dijeljenje:** gumb na ljestvici kopira poveznicu na igru.
 - **Jezik:** prekidač HR/EN gore desno, početno hrvatski. Tekstovi su u `public/i18n.js`, a primjeri u `public/examples.js`.
 
