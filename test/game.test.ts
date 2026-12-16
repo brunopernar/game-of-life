@@ -3,6 +3,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { after, before, beforeEach, test } from "node:test";
 import { getPlatformProxy } from "wrangler";
 import { network } from "../src/device.ts";
+import { censor } from "../src/filter.ts";
 import { multiplier, survives, toUnits } from "../src/game.ts";
 import worker from "../src/index.ts";
 
@@ -107,6 +108,22 @@ test("a repeated name gets the next number", async () => {
   assert.equal(await name("x".repeat(20), "f"), `${"x".repeat(15)} 2`);
   const together = await Promise.all(Array.from({ length: 8 }, (_, i) => name("Iva", `iva ${i}`)));
   assert.deepEqual(together.sort(), ["Iva", ...[2, 3, 4, 5, 6, 7, 8].map((n) => `Iva ${n}`)]);
+});
+
+test("swear words are masked, ordinary names are not", async () => {
+  const masked = {
+    kurac: "k****", "Veliki Kurac": "Veliki K****", kuuurac: "k******", "k.u.r.a.c": "k********", "k u r a c": "k********",
+    Pička: "P****", jebemti: "j******", Zajebant: "Zaj*****", kurčina: "k******", p1zda: "p****", курац: "к****", KURVA: "K****",
+    fuck: "f***", "Mr Sh1thead": "Mr S*******", motherfucker: "motherf*****", cock: "c***", "kurac kurac": "k**** k****",
+  };
+  for (const [name, expected] of Object.entries(masked)) assert.equal(censor(name), expected);
+  const fine = ["Bruno", "Ana 2", "Pickard", "Pickering", "Pickett", "Hancock", "Cockburn", "Jebediah", "Yoshito", "Scunthorpe", "Nigeria",
+    "Slutsky", "Swank", "Kurt", "Serena", "Maj Ebert", "Đurđica", "Žana", "Ignazio", "Kruno", "Dražen", "Šime", "😀 Iva", "007"];
+  for (const name of fine) assert.equal(censor(name), name);
+
+  const join = async (nickname: string, device: string) => (await call("join", { nickname, device })).body.player.nickname;
+  assert.equal(await join("ku\u200brac", "a"), "k****");
+  assert.equal(await join("Kurva", "b"), "K**** 2");
 });
 
 test("too many new players from one network are refused", async () => {

@@ -42,7 +42,7 @@ Zbog množenja je šansa da se dosegne neki iznos podjednaka za oprezne i za hra
 ## API
 
 - `POST /api/state` `{ device }`: igrač i obje ljestvice (10 živih, 10 mrtvih)
-- `POST /api/join` `{ nickname, device }`: novi igrač, ili postojeći po kolačiću, ili mrtvi po otisku. Zauzeto ime dobiva broj: Bruno, Bruno 2, Bruno 3
+- `POST /api/join` `{ nickname, device }`: novi igrač, ili postojeći po kolačiću, ili mrtvi po otisku. Prostote se prije spremanja zamjenjuju zvjezdicama (`src/filter.ts`). Zauzeto ime dobiva broj: Bruno, Bruno 2, Bruno 3
 - `POST /api/play` `{ odds }`: runda
 
 ## Pokretanje
@@ -84,5 +84,5 @@ Push na GitHub ne objavljuje igru. `DEVICE_SECRET` i `TEST_KEY` su tajne na Clou
 - Ograničenje od 10 igrača u minuti usporava skripte, ali ih ne zaustavlja.
 - Stranica o privatnosti još nema kontakt za brisanje podataka.
 - Prepoznavanje uređaja možda traži privolu prema pravilima EU-a. Provjeriti prije većeg oglašavanja.
-- Nadimci se ne provjeravaju. Neprimjerene treba ukloniti u Cloudflare sučelju.
+- Filter prostota ne hvata sve. Ostale neprimjerene nadimke treba ukloniti u Cloudflare sučelju.
 - Besplatni plan ima dnevna ograničenja.

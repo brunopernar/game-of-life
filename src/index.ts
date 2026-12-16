@@ -1,5 +1,6 @@
 import { randomInt, randomUUID } from "node:crypto";
 import { deviceHash, network } from "./device.ts";
+import { censor } from "./filter.ts";
 import { multiplier, survives, toUnits, UNITS } from "./game.ts";
 
 interface Env {
@@ -90,13 +91,13 @@ async function addPlayer(env: Env, hash: string, name: string) {
 }
 
 async function join(request: Request, env: Env, ip: string, hash: string, nickname: unknown) {
-  const name = typeof nickname === "string" ? nickname.trim() : "";
+  const name = typeof nickname === "string" ? nickname.replace(/\p{Cf}/gu, "").trim() : ""; // Cf = invisible characters
   if (name.length > 20 || !/[\p{L}\p{N}]/u.test(name)) return error(400, "bad_nickname");
 
   let player = await findPlayer(request, env, hash);
   if (!player) {
     if (!(await env.JOIN_LIMIT.limit({ key: network(ip) })).success) return error(429, "too_many");
-    player = await addPlayer(env, hash, name);
+    player = await addPlayer(env, hash, censor(name));
   }
   return withCookie(request, player, { player: visible(player) });
 }
