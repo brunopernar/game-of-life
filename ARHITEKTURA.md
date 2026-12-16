@@ -1,4 +1,4 @@
-# Game of Life: arhitektura
+# Igra života (Game of Life): arhitektura
 
 Web igra. Igrač sam odabere šansu da preživi i riskira. Ako preživi, bodovi mu rastu. Ako umre, više ne može igrati i ostaje mu ljestvica. Nema novca, samo bodovi.
 
@@ -52,6 +52,12 @@ Zbog množenja je šansa da se dosegne neki iznos podjednaka za oprezne i za hra
 3. `npm run dev` za igru, `npm test` za testove
 
 Ako se `DEVICE_SECRET` promijeni, igra zaboravlja sve otiske uređaja.
+
+## Prikazi
+
+- **Priča:** prvo što vidi novi igrač. Dodir prikazuje cijeli tekst odjednom.
+- **Ime, igra, otkrivanje, ljestvica.** Mrtvi igrač odmah vidi ljestvicu.
+- **Jezik:** prekidač HR/EN gore desno, početno hrvatski. Tekstovi su u `public/i18n.js`, a primjeri u `public/examples.js`.
 
 ## Testni način
 

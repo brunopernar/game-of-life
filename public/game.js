@@ -1,30 +1,25 @@
 import { closest } from "./examples.js";
+import { lang, locale, startLanguage, t } from "./i18n.js";
 
 const $ = (id) => document.getElementById(id);
 const wait = (ms) => new Promise((done) => setTimeout(done, ms));
-const show = (id) => ["join", "game", "reveal", "board"].forEach((s) => ($(s).hidden = s !== id));
+const show = (id) => ["story", "join", "game", "reveal", "board"].forEach((s) => ($(s).hidden = s !== id));
 
-const formatOdds = (odds) => odds.toLocaleString("hr-HR", { maximumFractionDigits: 12 });
+const formatOdds = (odds) => odds.toLocaleString(locale(), { maximumFractionDigits: 12 });
 const formatScore = (score) =>
   score < 1e15
-    ? score.toLocaleString("hr-HR", { maximumFractionDigits: score < 1000 ? 2 : 0 })
-    : score.toLocaleString("hr-HR", { notation: "scientific", maximumFractionDigits: 2 });
+    ? score.toLocaleString(locale(), { maximumFractionDigits: score < 1000 ? 2 : 0 })
+    : score.toLocaleString(locale(), { notation: "scientific", maximumFractionDigits: 2 });
 
 const PRESETS = [...Array.from({ length: 19 }, (_, i) => (i + 1) / 20), 0.33, 0.67].sort((a, b) => a - b);
 
 const SLIDER_MIN = 0.001;
-// Shown when the typed odds fall off the slider: [below, text].
-const QUIPS = [
-  [1e-10, "Točka je napustila zgradu. Pozdravi obitelj."],
-  [1e-8, "Ovo više nije rizik, ovo je oporuka."],
-  [1e-6, "Slider je dao otkaz."],
-  [1e-4, "Ispao si s ljestvice. Doslovno."],
-  [SLIDER_MIN, "Ups. Točka je pala sa slidera."],
-];
+// Typed odds below these get the quip at the same position in i18n.js.
+const QUIPS_BELOW = [1e-10, 1e-8, 1e-6, 1e-4, SLIDER_MIN];
 
 let player = null;
 let odds = 0.5;
-let tester = false;
+let state = null;
 
 function device() {
   const gl = document.createElement("canvas").getContext("webgl");
@@ -56,26 +51,30 @@ function fill(list, rows) {
       return item;
     }),
   );
-  if (!rows.length) list.textContent = "Još nikoga.";
+  if (!rows.length) list.textContent = t("nobody");
 }
 
 /** Loads the truth from the server and shows the right screen. */
 async function refresh(wantBoard = false) {
   try {
-    const state = await api("state", { device: device() });
-    ({ player, tester } = state);
-    fill($("alive"), state.alive);
-    fill($("dead"), state.dead);
+    state = await api("state", { device: device() });
+    player = state.player;
     $("message").textContent = "";
   } catch {
-    $("message").textContent = "Igra trenutno nije dostupna. Pokušaj kasnije.";
+    $("message").textContent = t("unavailable");
     return;
   }
-  if (!player) return show("join");
+  if (!player) return show("story");
   if (player.alive && !wantBoard) return showGame();
-  $("epitaph").textContent = player.alive ? "" : `${player.nickname}, tvoja igra je gotova. Bodovi: ${formatScore(player.score)}`;
+  showBoard();
+}
+
+function showBoard() {
+  fill($("alive"), state.alive);
+  fill($("dead"), state.dead);
+  $("epitaph").textContent = player.alive ? "" : t("epitaph", player.nickname, formatScore(player.score));
   $("back").hidden = !player.alive;
-  $("retry").hidden = player.alive || !tester;
+  $("retry").hidden = player.alive || !state.tester;
   show("board");
 }
 
@@ -93,16 +92,16 @@ function setOdds(value, typed = false) {
   const valid = value >= 1e-12 && value <= 1;
   $("confirm").disabled = !valid;
   $("percent").textContent = valid
-    ? `${(value * 100).toLocaleString("hr-HR", { maximumFractionDigits: 10 })} %`
-    : "Upiši broj od 0,000000000001 do 1.";
+    ? `${(value * 100).toLocaleString(locale(), { maximumFractionDigits: 10 })} %`
+    : t("range", formatOdds(1e-12));
   $("reward").textContent = valid ? formatScore(player.score / value) : "–";
-  $("example").textContent = valid ? `Otprilike kao šansa da ${closest(value)[0]}.` : "";
+  $("example").textContent = valid ? t("like", closest(value, lang)[0]) : "";
   if (!typed) $("odds").value = formatOdds(value);
   if (valid) {
     $("slider").value = Math.log10(value);
     $("slider").setAttribute("aria-valuetext", formatOdds(value));
   }
-  const quip = valid && QUIPS.find(([below]) => value < below)?.[1];
+  const quip = valid && t("quips")[QUIPS_BELOW.findIndex((below) => value < below)];
   $("track").classList.toggle("out", !!quip);
   $("fallen").hidden = $("quip").hidden = !quip;
   $("quip").textContent = quip || "";
@@ -118,28 +117,28 @@ function say(text, className = "") {
 }
 
 async function reveal(chosen) {
-  const [, first, second] = closest(chosen); // the closest one was already under the slider
+  const [, first, second] = closest(chosen, lang); // the closest one was already under the slider
   $("reveal").replaceChildren();
   $("reveal").className = "tense";
   show("reveal");
-  say(`Tvoja šansa da preživiš je ${formatOdds(chosen)}.`);
+  say(t("yourOdds", formatOdds(chosen)));
   await wait(1500);
-  say(`Otprilike kao šansa da ${first}.`, "example");
+  say(t("like", first), "example");
   await wait(2700);
-  say(`Ili da ${second}.`, "example");
+  say(t("or", second), "example");
   await wait(2700);
-  say("Ali tvoja šansa odlučila je da ćeš…");
+  say(t("decided"));
   await wait(2200);
   $("reveal").className = player.alive ? "lives" : "dies";
-  say(player.alive ? "ŽIVJETI" : "UMRIJETI", "verdict");
+  say(t(player.alive ? "alive" : "dies"), "verdict");
   await wait(1500);
   if (!player.alive) {
     await wait(2000);
     return refresh();
   }
-  say(`Sada imaš ${formatScore(player.score)} bodova.`);
+  say(t("now", formatScore(player.score)));
   const next = document.createElement("button");
-  next.textContent = "Dalje";
+  next.textContent = t("next");
   next.onclick = showGame;
   $("reveal").append(next);
   next.focus();
@@ -148,36 +147,50 @@ async function reveal(chosen) {
 for (const value of PRESETS) {
   const button = document.createElement("button");
   button.type = "button";
-  button.textContent = formatOdds(value);
+  button.dataset.odds = value;
   button.onclick = () => setOdds(value);
   $("presets").append(button);
 }
-// Labelled marks at 1, 0.1, 0.01..., small ones at the presets.
-for (const [value, label] of [...PRESETS.map((p) => [p, ""]), ...Array.from({ length: 4 }, (_, i) => [10 ** -i, formatOdds(10 ** -i)])]) {
+// Labelled marks at 1, 0.1, 0.01 and 0.001, small ones at the presets.
+const LABELLED = [1, 0.1, 0.01, 0.001];
+for (const value of [...PRESETS, ...LABELLED]) {
   const mark = document.createElement("span");
   mark.style.left = `${(1 + Math.log10(value) / 3) * 100}%`;
-  mark.className = label && "labelled";
-  mark.append(document.createElement("b"));
-  mark.lastChild.textContent = label;
+  if (LABELLED.includes(value)) {
+    mark.className = "labelled";
+    mark.append(document.createElement("b"));
+    mark.lastChild.dataset.odds = value;
+  }
   $("marks").append(mark);
 }
 
+// A click on a number picks it; a click elsewhere on the scale picks the nearest mark.
+$("marks").onclick = (e) => {
+  const { left, width } = $("marks").getBoundingClientRect();
+  const clicked = 10 ** (((e.clientX - left) / width - 1) * 3);
+  const distance = (value) => Math.abs(Math.log(value / clicked));
+  setOdds(Number(e.target.dataset.odds) || [...PRESETS, ...LABELLED].sort((a, b) => distance(a) - distance(b))[0]);
+};
+
 $("slider").oninput = (e) => setOdds(Number((10 ** e.target.value).toPrecision(3)));
 $("odds").oninput = (e) => setOdds(Number(e.target.value.trim().replace(",", ".")), true);
+
+$("story").onclick = () => $("story").classList.add("told"); // a tap shows the whole story at once
+$("approach").onclick = () => {
+  show("join");
+  $("nickname").focus();
+};
 
 $("join").onsubmit = async (e) => {
   e.preventDefault();
   try {
     await api("join", { nickname: $("nickname").value, device: device() });
   } catch (e) {
-    $("message").textContent = {
-      bad_nickname: "Nadimak mora imati od 1 do 20 znakova i barem jedno slovo ili broj.",
-      too_many: "Previše novih igrača s tvoje mreže. Pokušaj za minutu.",
-    }[e.message] ?? "Igra trenutno nije dostupna. Pokušaj kasnije.";
+    $("message").textContent = t(["bad_nickname", "too_many"].includes(e.message) ? e.message : "unavailable");
     return;
   }
   await refresh();
-  if ($("join").hidden === false) $("message").textContent = "Za igru moraš dopustiti kolačiće.";
+  if (!player) $("message").textContent = t("cookies");
 };
 
 $("game").onsubmit = async (e) => {
@@ -191,7 +204,7 @@ $("game").onsubmit = async (e) => {
     // The round may or may not have been saved: ask the server.
     $("confirm").disabled = false;
     await refresh();
-    $("message").textContent ||= "Runda nije potvrđena. Provjeri svoje stanje prije nove runde.";
+    $("message").textContent ||= t("unconfirmed");
     return;
   }
   $("message").textContent = "";
@@ -205,4 +218,13 @@ $("retry").onclick = async () => {
 };
 $("back").onclick = () => refresh();
 
+const showNumbers = () => document.querySelectorAll("[data-odds]").forEach((el) => (el.textContent = formatOdds(Number(el.dataset.odds))));
+startLanguage(() => {
+  showNumbers();
+  $("message").textContent = "";
+  if (!$("game").hidden) setOdds(odds || 0.5);
+  if (!$("game").hidden) $("score").textContent = formatScore(player.score);
+  if (!$("board").hidden) showBoard();
+});
+showNumbers();
 refresh();

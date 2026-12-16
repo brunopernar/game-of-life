@@ -1,15 +1,18 @@
 <!DOCTYPE html>
-<html lang="hr">
+<html lang="hr" data-title="privacy">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Privatnost – Game of Life</title>
+  <title>Privatnost</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="style.css">
+  <script type="module">import { startLanguage } from "./i18n.js"; startLanguage();</script>
 </head>
 <body>
+  <button type="button" id="lang" role="switch" aria-label="English"><span>HR</span><i></i><span>EN</span></button>
   <main class="text">
-    <h1>Privatnost</h1>
+    <h1 data-t="privacy">Privatnost</h1>
+    <article lang="hr">
     <p>Svaki igrač ima jedan život, pa igra mora prepoznati tko je već igrao.</p>
     <h2>Što spremamo</h2>
     <ul>
@@ -22,6 +25,21 @@
     <h2>Koliko dugo</h2>
     <p>Podaci ostaju spremljeni dok igra postoji, jer je smrt u igri trajna. Otisak se koristi samo da prepozna uređaj čiji je igrač umro.</p>
     <p><a href="/">Natrag</a></p>
+    </article>
+    <article lang="en">
+    <p>Every player has one life, so the game must recognise who has already played.</p>
+    <h2>What we store</h2>
+    <ul>
+      <li>Your nickname, points, status (alive or dead) and the time of your last round. Nickname and points are public on the leaderboard.</li>
+      <li>A random player ID. The same ID is kept in a cookie in your browser for up to 400 days.</li>
+      <li>A device fingerprint: a one-way code calculated from your IP address, screen size, time zone, languages, type of system, number of processor cores and graphics card.</li>
+    </ul>
+    <h2>What we don't store</h2>
+    <p>The IP address itself and the individual device details. They are used only to calculate the fingerprint.</p>
+    <h2>How long</h2>
+    <p>The data is kept for as long as the game exists, because death in the game is permanent. The fingerprint is used only to recognise a device whose player has died.</p>
+    <p><a href="/">Back</a></p>
+    </article>
   </main>
 </body>
 </html>

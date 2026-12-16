@@ -1,43 +1,58 @@
 <!DOCTYPE html>
-<html lang="hr">
+<html lang="hr" data-title="title">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Game of Life</title>
+  <title>Igra života</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="style.css">
   <script type="module" src="game.js"></script>
 </head>
 <body>
+  <button type="button" id="lang" role="switch" aria-label="English"><span>HR</span><i></i><span>EN</span></button>
   <main>
-    <h1>Game of Life</h1>
+    <h1 data-t="title">Igra života</h1>
     <p id="message" role="alert"></p>
 
+    <section id="story" hidden>
+      <div class="frame">
+        <p class="time" data-t="storyTime"></p>
+        <p data-t="story1"></p>
+        <p data-t="story2"></p>
+        <p data-t="story3"></p>
+        <p class="strong" data-t="story4"></p>
+        <p class="voice" data-t="story5"></p>
+        <p class="voice" data-t="story6"></p>
+        <p class="voice" data-t="story7"></p>
+        <p class="strong" data-t="storyEnd"></p>
+      </div>
+      <button type="button" id="approach" data-t="approach"></button>
+    </section>
+
     <form id="join" hidden>
-      <p class="lead">Imaš jedan život. Sam biraš koliku šansu ima da preživi.</p>
-      <label for="nickname">Nadimak</label>
+      <label for="nickname" class="lead" data-t="nickname"></label>
       <input id="nickname" maxlength="20" required autocomplete="off">
-      <button>Uđi</button>
-      <p class="small">Igra prepoznaje tvoj uređaj. <a href="privatnost.html">Privatnost</a></p>
+      <button data-t="enter"></button>
+      <p class="small"><span data-t="recognised"></span> <a href="privatnost.html" data-t="privacy"></a></p>
     </form>
 
     <form id="game" hidden>
-      <p><span id="name"></span>: <strong id="score"></strong> bodova</p>
-      <label for="odds">Šansa da preživiš</label>
+      <p><span id="name"></span>: <strong id="score"></strong> <span data-t="points"></span></p>
+      <label for="odds" data-t="odds"></label>
       <input id="odds" class="big" inputmode="decimal" autocomplete="off" aria-describedby="percent">
       <p id="percent" class="small"></p>
       <div id="track">
-        <input id="slider" type="range" min="-3" max="0" step="0.005" aria-label="Šansa da preživiš">
+        <input id="slider" type="range" min="-3" max="0" step="0.005" data-label="odds">
         <div id="marks" aria-hidden="true"></div>
         <div id="fallen" aria-hidden="true" hidden></div>
       </div>
       <p id="quip" hidden></p>
       <p id="example" class="example"></p>
-      <div id="presets" role="group" aria-label="Česte šanse"></div>
-      <p>Ako preživiš: <strong id="reward"></strong> bodova</p>
-      <button id="confirm">Riskiraj</button>
-      <p class="small">Ako umreš, gotovo je. Zauvijek.</p>
-      <button type="button" id="show-board" class="link">Ljestvica</button>
+      <div id="presets" role="group" data-label="presets"></div>
+      <p><span data-t="ifAlive"></span> <strong id="reward"></strong> <span data-t="points"></span></p>
+      <button id="confirm" data-t="risk"></button>
+      <p class="small" data-t="forever"></p>
+      <button type="button" id="show-board" class="link" data-t="board"></button>
     </form>
 
     <section id="reveal" aria-live="assertive" hidden></section>
@@ -45,11 +60,11 @@
     <section id="board" hidden>
       <p id="epitaph" class="lead"></p>
       <div class="lists">
-        <div><h2>Živi</h2><ol id="alive"></ol></div>
-        <div><h2>Mrtvi</h2><ol id="dead"></ol></div>
+        <div><h2 data-t="living"></h2><ol id="alive"></ol></div>
+        <div><h2 data-t="dead"></h2><ol id="dead"></ol></div>
       </div>
-      <button type="button" id="retry">Nova igra (test)</button>
-      <button type="button" id="back" class="link">Natrag u igru</button>
+      <button type="button" id="retry" data-t="retry"></button>
+      <button type="button" id="back" class="link" data-t="back"></button>
     </section>
   </main>
 </body>
