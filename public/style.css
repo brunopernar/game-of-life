@@ -57,9 +57,22 @@ html[lang=hr] article[lang=en], html[lang=en] article[lang=hr] { display: none; 
 #lang[aria-checked=true] span:first-child, #lang:not([aria-checked=true]) span:last-child { color: var(--dim); }
 
 /* A street lamp at the top of the frame, shining down on the story. */
-.frame { position: relative; padding: 1rem 1.1rem .75rem; border: 1px solid #5c4a2c; outline: 1px solid #2c2418; outline-offset: 4px; background: radial-gradient(ellipse 75% 60% at 50% 0, #4a3717 0, #1d1710 55%, #0d0c0c 100%); box-shadow: 0 0 4rem #3a2a1040; }
-.frame::before { content: ""; position: absolute; top: -3px; left: 50%; width: 3.5rem; height: 5px; border-radius: 3px; transform: translateX(-50%); background: #ffd98a; box-shadow: 0 0 1.5rem .4rem #ffc45e90; animation: flicker 7s infinite; }
-.frame p { text-wrap: balance; margin: 0 0 .6rem; font-size: 1rem; line-height: 1.38; animation: appear 1.6s both; }
+.frame { --iron: #57504a; position: relative; padding: 4rem 1.1rem .5rem; border-bottom: 1px solid #5c4a2c; }
+#sound { position: absolute; z-index: 1; top: .4rem; left: .75rem; margin: 0; padding: .35rem; border: 0; background: none; }
+#sound svg { display: block; width: 1.3rem; fill: none; stroke: var(--dim); stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+#sound[aria-pressed=true] .off, #sound[aria-pressed=false] .on { display: none; }
+/* The post runs down the left edge and stands on a base. */
+.lamp::before, .lamp::after { content: ""; position: absolute; left: -3px; width: 5px; top: 59px; bottom: 0; background: linear-gradient(90deg, #2b2725, var(--iron) 45%, #211e1c); }
+.lamp::after { left: -8px; width: 15px; top: auto; height: 14px; border-radius: 4px 4px 0 0; }
+.arm { position: absolute; left: 0; top: 0; width: 50%; height: 60px; overflow: visible; stroke: var(--iron); }
+.arm path { vector-effect: non-scaling-stroke; }
+.lantern { position: absolute; top: 2px; left: 50%; width: 52px; transform: translateX(-50%); overflow: visible; }
+.iron { fill: var(--iron); }
+.bars { fill: none; stroke: #3a332c; stroke-width: 1.5; }
+.glass { filter: drop-shadow(0 0 6px #ffcf7a) drop-shadow(0 0 18px #ffb03c); }
+.light { position: absolute; inset: 44px 0 0; background: radial-gradient(ellipse 70% 100% at 50% 0, #ffc86a5c 0, #d8923a26 45%, transparent 80%); clip-path: polygon(calc(50% - 13px) 0, calc(50% + 13px) 0, 100% 100%, 0 100%); }
+.glass, .light { animation: flicker 7s infinite; }
+.frame p { position: relative; z-index: 1; text-wrap: balance; margin: 0 0 .6rem; font-size: 1rem; line-height: 1.38; animation: appear 1.6s both; }
 .frame .time { font-size: .85rem; letter-spacing: .2em; color: #d9b878; }
 .frame .voice { color: #f2cf8d; font-style: italic; }
 .frame .strong { font-size: 1.2rem; }
@@ -68,7 +81,7 @@ html[lang=hr] article[lang=en], html[lang=en] article[lang=hr] { display: none; 
 .frame p:nth-child(8) { animation-delay: 20.5s; } .frame p:nth-child(9) { animation-delay: 23.5s; }
 .told .frame p { animation: none; }
 #approach { margin-top: 1.1rem; }
-@keyframes flicker { 0%, 91%, 94%, 97%, 100% { opacity: 1; } 92.5%, 95.5% { opacity: .25; } }
+@keyframes flicker { 0%, 91%, 94%, 97%, 100% { opacity: 1; } 92.5%, 95.5% { opacity: .35; } }
 
 .lists { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; text-align: left; }
 .lists ol { padding: 0; list-style-position: inside; }
@@ -76,4 +89,4 @@ html[lang=hr] article[lang=en], html[lang=en] article[lang=hr] { display: none; 
 .text { text-align: left; }
 
 @media (prefers-reduced-motion: reduce) { *, body:has(.tense:not([hidden])) { animation: none !important; } }
-@media (max-height: 660px) { main { padding-block: .25rem; } h1 { margin-bottom: .25rem; } }
+@media (max-height: 700px) { .frame p { margin-bottom: .4rem; font-size: .95rem; } #approach { margin-top: .6rem; } main { padding-block: .25rem; } h1 { margin-bottom: .25rem; } }

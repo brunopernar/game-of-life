@@ -1,0 +1,253 @@
+IGRA ŽIVOTA: ZVUKOVI ZA ELEVENLABS
+==================================
+
+KAKO KORISTITI
+1. Glasovi: Voices > Voice Design. Zalijepi opis glasa i spremi ga.
+2. Govor: Text to Speech. Odaberi Eleven v4 ili v3, jer oni razumiju oznake
+   poput [whispers]. Stability: Creative ili Natural.
+3. Zvučni efekti: Sound Effects. Zalijepi prompt, postavi trajanje i petlju.
+   Granice su 30 sekundi i 450 znakova po promptu.
+4. Svaki zvuk spremi pod navedenim imenom, u mapu public/audio/.
+
+Oznake u [zagradama] su upute za glumu i ne izgovaraju se. Ostavi ih na
+engleskom i u hrvatskom tekstu. Generiraj 3 do 4 verzije i uzmi najbolju.
+Hrvatski izgovor prvo provjeri na jednoj kratkoj rečenici.
+
+
+==================================
+1. GLASOVI (Voice Design)
+==================================
+
+--- PRIPOVJEDAČ ---
+A Croatian man in his late 50s with a deep, warm, gravelly voice. Native
+Croatian speaker with a standard, neutral accent. Slow, intimate delivery,
+close to the microphone, like a late-night radio storyteller who knows how the
+story ends. Calm on the surface, with quiet dread underneath. Studio quality.
+
+--- NEZNANAC ---
+A mysterious man of uncertain age. Native Croatian speaker. Very low, smooth
+and velvety voice, almost a whisper, perfectly calm and polite. Speaks slowly,
+with long pauses, as if he has all the time in the world. Charming but deeply
+unsettling. He never raises his voice and sounds like he is smiling. Dry,
+close-up studio recording.
+
+--- TVOJE MISLI ---
+A tired person in their 30s, native Croatian speaker, talking to themselves
+under their breath. Soft, natural, slightly breathy voice. Trying to sound calm
+but a little nervous. Very close to the microphone, like an inner thought.
+
+--- GLAS IZ MAGLE ---
+An ageless, ghostly whisper, neither clearly male nor female. Breathy, thin and
+distant, with almost no tone, only air. Slow and drawn out. Unsettling, as if
+heard from the far end of an empty street.
+
+Za engleski u opisima zamijeni "Native Croatian speaker" s "Native English
+speaker with a neutral British accent" i spremi kao zasebne glasove.
+
+
+==================================
+2. GOVOR: HRVATSKI
+==================================
+
+[hr-01-vrijeme.mp3] PRIPOVJEDAČ
+[calm] Dvadeset dva i trideset osam... Utorak.
+
+[hr-02-ulica.mp3] PRIPOVJEDAČ
+[slowly] Hladna zimska noć. Smog guta ulicu... a ti se vraćaš s posla. U džepu
+imaš točno sto eura.
+
+[hr-03-zov.mp3] GLAS IZ MAGLE
+[whispers] Hej... ti...
+
+[hr-04-misli-a.mp3] PRIPOVJEDAČ
+[quietly] Učini ti se da te netko zove. Ne osvrćeš se.
+
+[hr-05-misli-b.mp3] TVOJE MISLI
+[nervous] Ovdje je uvijek bilo sigurno... [exhales] Samo mi se pričinilo.
+
+[hr-06-neznanac.mp3] PRIPOVJEDAČ
+[tense] A onda... pod jedinom svjetiljkom koja još gori... iz magle izlazi
+neznanac.
+
+[hr-07-ime.mp3] PRIPOVJEDAČ
+[whispers] I izgovori tvoje ime.
+
+[hr-08-ponuda.mp3] NEZNANAC
+[calm] Imam igru za tebe. [pause] Dat ću ti nagradu... [whispers] Ili ću ti
+uzeti nešto što se ne vraća.
+
+[hr-09-pravila.mp3] NEZNANAC
+[calm] Dobiješ li... igraš dalje. [pause] Izgubiš li... [coldly] više nikada
+nećeš zaigrati.
+
+[hr-10-izbor.mp3] NEZNANAC
+[softly] A svoju šansu da preživiš... [chuckles softly] biraš ti.
+
+[hr-11-pitanje.mp3] NEZNANAC
+[whispers] Što ćeš odabrati?
+
+[hr-12-odluka.mp3] NEZNANAC   (kraj napetog dijela)
+[slowly] Ali tvoja šansa... odlučila je... da ćeš...
+
+[hr-13-zivjeti.mp3] NEZNANAC
+[pleased] Živjeti.
+
+[hr-14-umrijeti.mp3] NEZNANAC
+[whispers] Umrijeti.
+
+
+==================================
+3. GOVOR: ENGLESKI
+==================================
+
+[en-01-vrijeme.mp3] PRIPOVJEDAČ
+[calm] Tuesday... Ten thirty-eight at night.
+
+[en-02-ulica.mp3] PRIPOVJEDAČ
+[slowly] A cold winter night. Smog swallows the street... as you walk home from
+work. You have exactly one hundred euros in your pocket.
+
+[en-03-zov.mp3] GLAS IZ MAGLE
+[whispers] Hey... you...
+
+[en-04-misli-a.mp3] PRIPOVJEDAČ
+[quietly] You think you hear someone call you. You don't look back.
+
+[en-05-misli-b.mp3] TVOJE MISLI
+[nervous] It was always safe here... [exhales] I must have imagined it.
+
+[en-06-neznanac.mp3] PRIPOVJEDAČ
+[tense] Then... beneath the only lamp still burning... a stranger steps out of
+the fog.
+
+[en-07-ime.mp3] PRIPOVJEDAČ
+[whispers] And speaks your name.
+
+[en-08-ponuda.mp3] NEZNANAC
+[calm] I have a game for you. [pause] I will give you a reward... [whispers] Or
+I will take something you can never get back.
+
+[en-09-pravila.mp3] NEZNANAC
+[calm] Win... and you play on. [pause] Lose... [coldly] and you will never play
+again.
+
+[en-10-izbor.mp3] NEZNANAC
+[softly] But your odds of surviving... [chuckles softly] are yours to choose.
+
+[en-11-pitanje.mp3] NEZNANAC
+[whispers] What will you choose?
+
+[en-12-odluka.mp3] NEZNANAC   (kraj napetog dijela)
+[slowly] But your odds of surviving... have decided... you are...
+
+[en-13-zivjeti.mp3] NEZNANAC
+[pleased] Alive.
+
+[en-14-umrijeti.mp3] NEZNANAC
+[whispers] Dead.
+
+
+==================================
+4. ZVUČNI EFEKTI (Sound Effects)
+==================================
+Promptovi su na engleskom jer tako rade najpouzdanije.
+Prompt influence: oko 50 %, osim gdje piše drukčije.
+
+--- PRIČA ---
+
+[sfx-vjetar.mp3]   trajanje 30 s, petlja DA
+Cold winter wind blowing through an empty city street at night, low hollow
+howling between buildings, slow gusts rising and fading, distant and lonely,
+dark cinematic ambience, no music, no voices, seamless loop
+
+[sfx-nalet-vjetra.mp3]   trajanje 5 s, petlja NE   (kad se pojavi neznanac)
+Single strong gust of icy wind sweeping past the listener from left to right,
+whistling, then dying into silence, eerie, cinematic, no music
+
+[sfx-grad.mp3]   trajanje 30 s, petlja DA   (vrlo tiho, ispod vjetra)
+Distant muffled city at night in thick fog, faint far away traffic hum, one
+very distant dog bark, quiet and desolate, no music, no voices, seamless loop
+
+[sfx-koraci-tvoji.mp3]   trajanje 8 s, petlja NE
+One person walking alone on a wet, frosty pavement at night, steady tired
+footsteps, slight echo from buildings, then the steps suddenly stop, close
+perspective, no music
+
+[sfx-koraci-neznanca.mp3]   trajanje 7 s, petlja NE
+Slow, heavy, deliberate footsteps in leather shoes on wet cobblestone, coming
+closer out of the fog, long pause between each step, ominous reverb, final step
+very close, no music
+
+[sfx-lampa.mp3]   trajanje 15 s, petlja DA
+Old street lamp buzzing with a low electrical hum, occasional crackle and
+flicker as the bulb nearly dies, close perspective, quiet night, no music,
+seamless loop
+
+[sfx-pojava.mp3]   trajanje 4 s, petlja NE
+Deep cinematic sub bass swell with a soft reversed whisper, building dread,
+ending in sudden silence, dark mystery reveal, no melody
+
+--- NAPETI DIO (oko 9 sekundi, od "Riskiraj" do presude) ---
+
+[sfx-srce.mp3]   trajanje 10 s, petlja NE   influence 70 %
+Human heartbeat heard from inside the chest, deep and muffled double thump,
+about 55 beats per minute, steady tempo, gradually louder and heavier, intimate
+and tense, no music, no other sounds
+
+[sfx-disanje.mp3]   trajanje 10 s, petlja NE   influence 70 %
+Close-up slow deep breathing of a frightened person, trembling inhale through
+the nose, long shaky exhale through the mouth, three full breaths, each more
+tense than the last, very close to the microphone, no voice, no music
+
+[sfx-napetost.mp3]   trajanje 10 s, petlja NE   (tiho, ispod srca i disanja)
+Low dark drone slowly rising in pitch and intensity, tense horror suspense,
+subtle metallic scrape, builds for ten seconds and cuts abruptly to silence, no
+melody, no drums
+
+--- PRESUDA ---
+
+[sfx-zivot.mp3]   trajanje 4 s, petlja NE
+Sharp gasp of relief, as if coming up from deep water, followed by a warm low
+shimmering tone that slowly fades, cinematic, hopeful but still uneasy
+
+[sfx-smrt.mp3]   trajanje 5 s, petlja NE
+One final heavy heartbeat, then a huge deep bass impact with long dark reverb,
+like a vault door closing forever, fading to total silence, no melody
+
+[sfx-lampa-gasi.mp3]   trajanje 3 s, petlja NE   (nakon smrti)
+Street lamp bulb crackles, pops and burns out, electrical hum winds down to
+complete silence, close perspective, no music
+
+--- SUČELJE ---
+
+[sfx-novac.mp3]   trajanje 2 s, petlja NE
+A few euro coins and crisp banknotes handled in a coat pocket, close, dry,
+quiet, no music
+
+[sfx-pad-tocke.mp3]   trajanje 2 s, petlja NE   (točka padne sa slidera)
+Small glass marble rolls off the edge of a wooden table, short silence, then
+drops and bounces on a stone floor, slightly comical, dry, no music
+
+
+==================================
+5. REDOSLIJED U PRIČI
+==================================
+Sekunde prate pojavljivanje teksta na ekranu. Ako snimka traje dulje, tekst se
+može prilagoditi snimci.
+
+Cijelo vrijeme   sfx-vjetar (glasnoća 30 %), sfx-grad (10 %), sfx-lampa (10 %)
+ 0,0 s           01-vrijeme
+ 1,2 s           02-ulica, sfx-koraci-tvoji (25 %)
+ 4,0 s           03-zov, 04-misli-a, 05-misli-b
+ 7,5 s           sfx-nalet-vjetra, sfx-koraci-neznanca, 06-neznanac
+10,5 s           sfx-pojava, 07-ime
+13,0 s           08-ponuda
+17,0 s           09-pravila
+20,5 s           10-izbor
+23,5 s           11-pitanje
+
+NAPETI DIO
+ 0,0 s           sfx-srce (100 %), sfx-disanje (60 %), sfx-napetost (30 %)
+ 6,9 s           12-odluka
+ 9,1 s           sve utihne, zatim 13-zivjeti + sfx-zivot
+                 ili 14-umrijeti + sfx-smrt, pa sfx-lampa-gasi

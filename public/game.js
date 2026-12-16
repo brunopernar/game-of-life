@@ -1,15 +1,23 @@
 import { closest } from "./examples.js";
 import { lang, locale, startLanguage, t } from "./i18n.js";
+import { startSound, tension } from "./sound.js";
 
 const $ = (id) => document.getElementById(id);
 const wait = (ms) => new Promise((done) => setTimeout(done, ms));
 const show = (id) => ["story", "join", "game", "reveal", "board"].forEach((s) => ($(s).hidden = s !== id));
 
 const formatOdds = (odds) => odds.toLocaleString(locale(), { maximumFractionDigits: 12 });
-const formatScore = (score) =>
-  score < 1e15
-    ? score.toLocaleString(locale(), { maximumFractionDigits: score < 1000 ? 2 : 0 })
-    : score.toLocaleString(locale(), { notation: "scientific", maximumFractionDigits: 2 });
+// The score is shown as (made-up) euros, to match the 100 euros in the story.
+const formatScore = (score) => {
+  const digits = score < 1000 && score % 1 ? 2 : 0;
+  return score.toLocaleString(locale(), {
+    style: "currency",
+    currency: "EUR",
+    ...(score < 1e15
+      ? { minimumFractionDigits: digits, maximumFractionDigits: digits }
+      : { notation: "scientific", maximumFractionDigits: 2 }),
+  });
+};
 
 const PRESETS = [...Array.from({ length: 19 }, (_, i) => (i + 1) / 20), 0.33, 0.67].sort((a, b) => a - b);
 
@@ -46,9 +54,9 @@ function fill(list, rows) {
   list.replaceChildren(
     ...rows.map(({ nickname, score }) => {
       const item = document.createElement("li");
-      const points = document.createElement("strong");
-      points.textContent = formatScore(score);
-      item.append(points, " ", nickname); // a long nickname is cut off, never the points
+      const money = document.createElement("strong");
+      money.textContent = formatScore(score);
+      item.append(money, " ", nickname); // a long nickname is cut off, never the money
       return item;
     }),
   );
@@ -122,6 +130,7 @@ async function reveal(chosen) {
   const [, first, second] = closest(chosen, lang); // the closest one was already under the slider
   $("reveal").replaceChildren();
   $("reveal").className = "tense";
+  const silence = tension(10); // a little longer than the waits below
   show("reveal");
   say(t("yourOdds", formatOdds(chosen)));
   await wait(1500);
@@ -131,6 +140,7 @@ async function reveal(chosen) {
   await wait(2700);
   say(t("decided"));
   await wait(2200);
+  silence();
   $("reveal").className = player.alive ? "lives" : "dies";
   say(t(player.alive ? "alive" : "dies"), "verdict");
   await wait(1500);
@@ -231,4 +241,5 @@ startLanguage(() => {
   if (!$("board").hidden) showBoard();
 });
 showNumbers();
+startSound($("sound"));
 refresh();

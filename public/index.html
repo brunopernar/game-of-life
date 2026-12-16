@@ -10,6 +10,9 @@
 </head>
 <body>
   <button type="button" id="lang" role="switch" aria-label="English"><span>HR</span><i></i><span>EN</span></button>
+  <button type="button" id="sound" data-label="sound">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="on" d="M15.5 8.5c2 2 2 5 0 7M18 6c3.5 3.5 3.5 8.5 0 12"/><path class="off" d="M16 9.5l5 5M21 9.5l-5 5"/></svg>
+  </button>
   <main>
     <h1 data-t="title">Igra života</h1>
     <p id="message" role="alert"></p>
@@ -25,6 +28,23 @@
         <p class="voice" data-t="story6"></p>
         <p class="voice" data-t="story7"></p>
         <p class="strong" data-t="storyEnd"></p>
+        <div class="lamp" aria-hidden="true">
+          <div class="light"></div>
+          <svg class="arm" viewBox="0 0 100 60" preserveAspectRatio="none" fill="none">
+            <path d="M0 60 C0 22 14 7 40 7 L100 7" stroke-width="5"/>
+            <path d="M0 48 C18 46 30 32 34 8" stroke-width="2"/>
+            <path d="M8 40 C20 38 22 24 14 23 C9 23 10 31 15 30" stroke-width="1.5"/>
+          </svg>
+          <svg class="lantern" viewBox="0 0 48 56">
+            <defs>
+              <radialGradient id="glow" cy=".6"><stop offset="0" stop-color="#fffbe8"/><stop offset=".45" stop-color="#ffd98a"/><stop offset="1" stop-color="#b9792a"/></radialGradient>
+            </defs>
+            <path class="iron" d="M22.5 5h3v7h-3zM24 10c6 0 8 4 14 7H10c6-3 8-7 14-7zM8 17h32v3H8z"/>
+            <path class="glass" d="M11 20h26l-5 27H16z" fill="url(#glow)"/>
+            <path class="bars" d="M11 20l5 27M37 20l-5 27M24 20v27"/>
+            <path class="iron" d="M14 47h20l-3 4H17zM22 51h4l-2 5z"/>
+          </svg>
+        </div>
       </div>
       <button type="button" id="approach" data-t="approach"></button>
     </section>
@@ -37,7 +57,7 @@
     </form>
 
     <form id="game" hidden>
-      <p><span id="name"></span>: <strong id="score"></strong> <span data-t="points"></span></p>
+      <p><span id="name"></span>: <strong id="score"></strong></p>
       <label for="odds" data-t="odds"></label>
       <input id="odds" class="big" inputmode="decimal" autocomplete="off" aria-describedby="percent">
       <p id="percent" class="small"></p>
@@ -49,7 +69,7 @@
       <p id="quip" hidden></p>
       <p id="example" class="example"></p>
       <div id="presets" role="group" data-label="presets"></div>
-      <p><span data-t="ifAlive"></span> <strong id="reward"></strong> <span data-t="points"></span></p>
+      <p><span data-t="ifAlive"></span> <strong id="reward"></strong></p>
       <button id="confirm" data-t="risk"></button>
       <p class="small" data-t="forever"></p>
       <button type="button" id="show-board" class="link" data-t="board"></button>

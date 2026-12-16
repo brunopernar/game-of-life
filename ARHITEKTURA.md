@@ -1,6 +1,6 @@
 # Igra života (Game of Life): arhitektura
 
-Web igra. Igrač sam odabere šansu da preživi i riskira. Ako preživi, bodovi mu rastu. Ako umre, više ne može igrati i ostaje mu ljestvica. Nema novca, samo bodovi.
+Web igra. Igrač sam odabere šansu da preživi i riskira. Ako preživi, iznos mu raste. Ako umre, više ne može igrati i ostaje mu ljestvica. Iznos se prikazuje u eurima zbog priče, ali pravog novca nema.
 
 ## Što se gdje događa
 
@@ -26,7 +26,7 @@ Web igra. Igrač sam odabere šansu da preživi i riskira. Ako preživi, bodovi 
 1. `POST /api/play` prima `{ "odds": 0.5 }`, broj od 0,000000000001 do 1. Slider ide do 0,001, manje se upisuje. Sve drugo vraća 400.
 2. Šansa se pretvara u cijeli broj: `units = odds * 1000000000000`.
 3. Izvlači se broj od 0 do 999999999999. Igrač preživi ako je `roll < units`.
-4. Preživljavanje množi bodove s `1 / odds`. Početni iznos je 100. Smrt ne mijenja bodove.
+4. Preživljavanje množi iznos s `1 / odds`. Početni iznos je 100. Smrt ne mijenja iznos.
 5. Ako runda nije upisana, odgovor je `unknown`, `dead` ili `too_fast` (manje od 1 sekunde od prošle).
 
 Zbog množenja je šansa da se dosegne neki iznos podjednaka za oprezne i za hrabre igrače.
@@ -57,6 +57,7 @@ Ako se `DEVICE_SECRET` promijeni, igra zaboravlja sve otiske uređaja.
 
 - **Priča:** prvo što vidi svaki živi ili novi igrač pri otvaranju igre. Dodir prikazuje cijeli tekst odjednom.
 - **Ime, igra, otkrivanje, ljestvica.** Mrtvi igrač odmah vidi ljestvicu.
+- **Zvuk:** otkucaji i disanje tijekom otkrivanja nastaju u pregledniku (`public/sound.js`). Gumb gore lijevo ih gasi. Promptovi za snimljene zvukove su u `elevenlabs-zvukovi.txt`.
 - **Jezik:** prekidač HR/EN gore desno, početno hrvatski. Tekstovi su u `public/i18n.js`, a primjeri u `public/examples.js`.
 
 ## Testni način
