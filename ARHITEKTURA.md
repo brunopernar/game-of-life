@@ -69,7 +69,7 @@ Varijabla `TEST_KEY` uključuje testni način. Tko jednom otvori `/api/tester?ke
 
 ## Objava
 
-Igra je na https://the-game-of-life.bruno-pernar9.workers.dev
+Igra je na https://the-game-of-life.foxdox.workers.dev
 
 1. Nova migracija, ako postoji: `npx wrangler d1 migrations apply DB --remote`
 2. `npx wrangler deploy`
