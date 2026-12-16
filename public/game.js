@@ -20,6 +20,7 @@ const QUIPS_BELOW = [1e-10, 1e-8, 1e-6, 1e-4, SLIDER_MIN];
 let player = null;
 let odds = 0.5;
 let state = null;
+let storyTold = false;
 
 function device() {
   const gl = document.createElement("canvas").getContext("webgl");
@@ -64,7 +65,8 @@ async function refresh(wantBoard = false) {
     $("message").textContent = t("unavailable");
     return;
   }
-  if (!player) return show("story");
+  // Every visit opens with the story, except for the dead.
+  if (!player || (player.alive && !storyTold)) return show("story");
   if (player.alive && !wantBoard) return showGame();
   showBoard();
 }
@@ -177,6 +179,8 @@ $("odds").oninput = (e) => setOdds(Number(e.target.value.trim().replace(",", "."
 
 $("story").onclick = () => $("story").classList.add("told"); // a tap shows the whole story at once
 $("approach").onclick = () => {
+  storyTold = true;
+  if (player) return showGame();
   show("join");
   $("nickname").focus();
 };

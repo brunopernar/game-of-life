@@ -55,7 +55,7 @@ Ako se `DEVICE_SECRET` promijeni, igra zaboravlja sve otiske uređaja.
 
 ## Prikazi
 
-- **Priča:** prvo što vidi novi igrač. Dodir prikazuje cijeli tekst odjednom.
+- **Priča:** prvo što vidi svaki živi ili novi igrač pri otvaranju igre. Dodir prikazuje cijeli tekst odjednom.
 - **Ime, igra, otkrivanje, ljestvica.** Mrtvi igrač odmah vidi ljestvicu.
 - **Jezik:** prekidač HR/EN gore desno, početno hrvatski. Tekstovi su u `public/i18n.js`, a primjeri u `public/examples.js`.
 
