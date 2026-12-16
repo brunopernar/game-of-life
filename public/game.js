@@ -1,10 +1,10 @@
 import { closest } from "./examples.js";
 import { lang, locale, startLanguage, t } from "./i18n.js";
-import { startSound, tension } from "./sound.js";
+import { dropSound, gameSounds, preload, startSound, storySounds, tensionSounds, verdictSounds } from "./sound.js";
 
 const $ = (id) => document.getElementById(id);
 const wait = (ms) => new Promise((done) => setTimeout(done, ms));
-const show = (id) => ["story", "join", "game", "reveal", "board"].forEach((s) => ($(s).hidden = s !== id));
+const show = (id) => ["gate", "story", "join", "game", "reveal", "board"].forEach((s) => ($(s).hidden = s !== id));
 
 const formatOdds = (odds) => odds.toLocaleString(locale(), { maximumFractionDigits: 12 });
 // The score is shown as (made-up) euros, to match the 100 euros in the story.
@@ -74,7 +74,10 @@ async function refresh(wantBoard = false) {
     return;
   }
   // Every visit opens with the story, except for the dead.
-  if (!player || (player.alive && !storyTold)) return show("story");
+  if (!player || (player.alive && !storyTold)) {
+    preload();
+    return show("gate"); // sound needs a click first
+  }
   if (player.alive && !wantBoard) return showGame();
   showBoard();
 }
@@ -112,6 +115,7 @@ function setOdds(value, typed = false) {
     $("slider").setAttribute("aria-valuetext", formatOdds(value));
   }
   const quip = valid && t("quips")[QUIPS_BELOW.findIndex((below) => value < below)];
+  if (quip && !$("track").classList.contains("out")) dropSound();
   $("track").classList.toggle("out", !!quip);
   $("fallen").hidden = $("quip").hidden = !quip;
   $("quip").textContent = quip || "";
@@ -130,7 +134,7 @@ async function reveal(chosen) {
   const [, first, second] = closest(chosen, lang); // the closest one was already under the slider
   $("reveal").replaceChildren();
   $("reveal").className = "tense";
-  const silence = tension(10); // a little longer than the waits below
+  tensionSounds(); // a little longer than the waits below
   show("reveal");
   say(t("yourOdds", formatOdds(chosen)));
   await wait(1500);
@@ -140,7 +144,7 @@ async function reveal(chosen) {
   await wait(2700);
   say(t("decided"));
   await wait(2200);
-  silence();
+  verdictSounds(player.alive);
   $("reveal").className = player.alive ? "lives" : "dies";
   say(t(player.alive ? "alive" : "dies"), "verdict");
   await wait(1500);
@@ -151,7 +155,10 @@ async function reveal(chosen) {
   say(t("now", formatScore(player.score)));
   const next = document.createElement("button");
   next.textContent = t("next");
-  next.onclick = showGame;
+  next.onclick = () => {
+    gameSounds();
+    showGame();
+  };
   $("reveal").append(next);
   next.focus();
 }
@@ -187,9 +194,15 @@ $("marks").onclick = (e) => {
 $("slider").oninput = (e) => setOdds(Number((10 ** e.target.value).toPrecision(3)));
 $("odds").oninput = (e) => setOdds(Number(e.target.value.trim().replace(",", ".")), true);
 
+$("begin").onclick = () => {
+  $("story").classList.remove("told");
+  show("story");
+  storySounds();
+};
 $("story").onclick = () => $("story").classList.add("told"); // a tap shows the whole story at once
 $("approach").onclick = () => {
   storyTold = true;
+  gameSounds();
   if (player) return showGame();
   show("join");
   $("nickname").focus();
