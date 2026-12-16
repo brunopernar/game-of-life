@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { after, before, beforeEach, test } from "node:test";
 import { getPlatformProxy } from "wrangler";
 import { network } from "../src/device.ts";
@@ -12,7 +12,8 @@ let env: any;
 before(async () => {
   proxy = await getPlatformProxy({ persist: false });
   env = { DB: proxy.env.DB, DEVICE_SECRET: "test", JOIN_LIMIT: { limit: async () => ({ success: true }) } };
-  const sql = readFileSync(new URL("../migrations/0001_init.sql", import.meta.url), "utf8");
+  const folder = new URL("../migrations/", import.meta.url);
+  const sql = readdirSync(folder).sort().map((file) => readFileSync(new URL(file, folder), "utf8")).join("\n");
   for (const statement of sql.split(";")) if (statement.trim()) await env.DB.prepare(statement).run();
 });
 beforeEach(() => env.DB.prepare("DELETE FROM players").run());
@@ -94,6 +95,18 @@ test("a matching device never gets someone's living player", async () => {
   const { cookie } = await join();
   assert.equal((await call("state", { device: "phone" })).body.player, null);
   assert.notEqual((await join()).cookie, cookie);
+});
+
+test("a repeated name gets the next number", async () => {
+  const name = async (nickname: string, device: string) => (await call("join", { nickname, device })).body.player.nickname;
+  assert.equal(await name("Bruno", "a"), "Bruno");
+  assert.equal(await name("bruno", "b"), "bruno 2");
+  assert.equal(await name("Bruno", "c"), "Bruno 3");
+  assert.equal(await name("Brunolina", "d"), "Brunolina");
+  assert.equal(await name("x".repeat(20), "e"), "x".repeat(20));
+  assert.equal(await name("x".repeat(20), "f"), `${"x".repeat(15)} 2`);
+  const together = await Promise.all(Array.from({ length: 8 }, (_, i) => name("Iva", `iva ${i}`)));
+  assert.deepEqual(together.sort(), ["Iva", ...[2, 3, 4, 5, 6, 7, 8].map((n) => `Iva ${n}`)]);
 });
 
 test("too many new players from one network are refused", async () => {

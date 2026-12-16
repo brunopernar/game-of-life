@@ -42,7 +42,7 @@ Zbog množenja je šansa da se dosegne neki iznos podjednaka za oprezne i za hra
 ## API
 
 - `POST /api/state` `{ device }`: igrač i obje ljestvice (10 živih, 10 mrtvih)
-- `POST /api/join` `{ nickname, device }`: novi igrač, ili postojeći po kolačiću, ili mrtvi po otisku
+- `POST /api/join` `{ nickname, device }`: novi igrač, ili postojeći po kolačiću, ili mrtvi po otisku. Zauzeto ime dobiva broj: Bruno, Bruno 2, Bruno 3
 - `POST /api/play` `{ odds }`: runda
 
 ## Pokretanje

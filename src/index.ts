@@ -68,6 +68,27 @@ async function state(request: Request, env: Env, hash: string) {
   return player ? withCookie(request, player, body) : Response.json(body);
 }
 
+/** Inserts a player. A name that is taken gets a number: Bruno, Bruno 2, Bruno 3... */
+async function addPlayer(env: Env, hash: string, name: string) {
+  const insert = (nickname: string) =>
+    env.DB.prepare(
+      "INSERT INTO players (id, device_hash, nickname) VALUES (?, ?, ?) ON CONFLICT DO NOTHING RETURNING id, nickname, score, alive",
+    ).bind(randomUUID(), hash, nickname).first<Player>();
+
+  let player = await insert(name);
+  if (player) return player;
+
+  const stem = name.slice(0, 15).trimEnd(); // leaves room for the number within 20 characters
+  // "!" follows the space in sort order, so this finds every "stem ...".
+  const { results } = await env.DB.prepare(
+    "SELECT nickname FROM players WHERE nickname COLLATE NOCASE > ? AND nickname COLLATE NOCASE < ?",
+  ).bind(`${stem} `, `${stem}!`).all<{ nickname: string }>();
+  const numbers = results.map((p) => p.nickname.slice(stem.length + 1)).filter((s) => /^\d{1,4}$/.test(s)).map(Number);
+  // Someone else may take the same number at the same moment, so try the next one.
+  for (let n = Math.max(1, ...numbers) + 1; !player; n++) player = await insert(`${stem} ${n}`);
+  return player;
+}
+
 async function join(request: Request, env: Env, ip: string, hash: string, nickname: unknown) {
   const name = typeof nickname === "string" ? nickname.trim() : "";
   if (name.length > 20 || !/[\p{L}\p{N}]/u.test(name)) return error(400, "bad_nickname");
@@ -75,9 +96,7 @@ async function join(request: Request, env: Env, ip: string, hash: string, nickna
   let player = await findPlayer(request, env, hash);
   if (!player) {
     if (!(await env.JOIN_LIMIT.limit({ key: network(ip) })).success) return error(429, "too_many");
-    player = (await env.DB.prepare(
-      "INSERT INTO players (id, device_hash, nickname) VALUES (?, ?, ?) RETURNING id, nickname, score, alive",
-    ).bind(randomUUID(), hash, name).first<Player>())!;
+    player = await addPlayer(env, hash, name);
   }
   return withCookie(request, player, { player: visible(player) });
 }
