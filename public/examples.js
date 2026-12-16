@@ -7,7 +7,7 @@
 // - lightning: US National Weather Service; skydiving: USPA 2025; Everest: PLOS ONE 2020
 // - Croatian roads: 261 deaths in 2025 (MUP, DZS), about 3.87 million people
 // - Ebola: meta-analysis of outbreaks 1976-2022; 1918 flu: CDC; anaesthesia: RCoA
-// - golf: National Hole-in-One Registry; lottery and birthdays: calculated
+// - golf: National Hole-in-One Registry; lottery, cards, birthdays and population: calculated
 const wall = (kmh) => 1 - (kmh / 1.609344 / 71) ** 4;
 
 export const EXAMPLES = [
@@ -55,6 +55,11 @@ export const EXAMPLES = [
   [1 / 13.7e6, "pogineš u jednom letu putničkim avionom"],
   [1 / 67e6, "golfer amater dvaput u istoj rundi pogodi rupu jednim udarcem"],
   [1 / 139838160, "jednim listićem osvojiš glavni zgoditak na Eurojackpotu"],
+  [1 / 745e6, "nasumično izvučeni Europljanin budeš baš ti"],
+  [1 / 8.2e9, "nasumično izvučena osoba na svijetu budeš baš ti"],
+  [1 / 365 ** 4, "četvero slučajnih prolaznika ima rođendan isti dan kao ti"],
+  [4 / 635013559600, "u bridžu dobiješ svih 13 karata iste boje"],
+  [1 / 1509000 ** 2, "te grom udari i ove i sljedeće godine"],
 ];
 
 // Log-odds, so 0.99 and 0.999 are as far apart as 0.01 and 0.001.

@@ -35,12 +35,12 @@ const rested = () => env.DB.prepare("UPDATE players SET last_played_at = 0").run
 
 test("survival is decided exactly at the boundary", () => {
   const half = toUnits(0.5)!;
-  assert.equal(survives(half, 49_999_999), true);
-  assert.equal(survives(half, 50_000_000), false);
-  const tiny = toUnits(0.00000001)!;
+  assert.equal(survives(half, 499_999_999_999), true);
+  assert.equal(survives(half, 500_000_000_000), false);
+  const tiny = toUnits(1e-12)!;
   assert.equal(survives(tiny, 0), true);
   assert.equal(survives(tiny, 1), false);
-  assert.equal(survives(toUnits(1)!, 99_999_999), true);
+  assert.equal(survives(toUnits(1)!, 999_999_999_999), true);
 });
 
 test("the score multiplies by 1 / odds", () => {
@@ -75,7 +75,7 @@ test("surviving at 0.5 saves a doubled score", async () => {
 
 test("death is final, keeps the score and shows on the dead list", async () => {
   const { cookie } = await join();
-  const died = await call("play", { odds: 0.00000001 }, { cookie });
+  const died = await call("play", { odds: 1e-12 }, { cookie });
   assert.deepEqual(died.body, { player: { nickname: "Ana", score: 100, alive: false } });
   await rested();
   assert.equal((await call("play", { odds: 1 }, { cookie })).status, 403);
@@ -104,10 +104,29 @@ test("too many new players from one network are refused", async () => {
 
 test("a device that has died stays dead without a cookie", async () => {
   const { cookie } = await join();
-  await call("play", { odds: 0.00000001 }, { cookie });
+  await call("play", { odds: 1e-12 }, { cookie });
   const again = await call("join", { nickname: "Novi", device: "phone" });
   assert.equal(again.cookie, cookie);
   assert.deepEqual(again.body.player, { nickname: "Ana", score: 100, alive: false });
+});
+
+test("only the tester's browser can start again", async () => {
+  const { cookie } = await join();
+  await call("play", { odds: 1e-12 }, { cookie });
+  const enter = (key: string) => worker.fetch(new Request(`http://localhost/api/tester?key=${key}`), { ...env, TEST_KEY: "secret" });
+  assert.equal((await enter("wrong")).status, 404);
+  assert.equal((await worker.fetch(new Request("http://localhost/api/tester?key=undefined"), env)).status, 404);
+  const tester = (await enter("secret")).headers.get("Set-Cookie")!.split(";")[0];
+
+  env.TEST_KEY = "secret";
+  try {
+    for (const bad of [cookie, `${cookie}; tester=wrong`]) assert.equal((await call("reset", {}, { cookie: bad })).status, 404);
+    assert.equal((await call("state", { device: "phone" }, { cookie })).body.player.alive, false);
+    assert.equal((await call("reset", {}, { cookie: `${cookie}; ${tester}` })).status, 200);
+    assert.equal((await call("join", { nickname: "Ana", device: "phone" }, { cookie: tester })).body.player.alive, true);
+  } finally {
+    delete env.TEST_KEY;
+  }
 });
 
 test("another device or network is another player", async () => {
@@ -118,7 +137,7 @@ test("another device or network is another player", async () => {
 
 test("bad input is refused", async () => {
   const { cookie } = await join();
-  for (const odds of [0, -1, 1.1, 0.000000001, "0.5", null])
+  for (const odds of [0, -1, 1.1, 1e-13, "0.5", null])
     assert.equal((await call("play", { odds }, { cookie })).status, 400, String(odds));
   for (const nickname of ["", "   ", "\u200b", "x".repeat(21), 5])
     assert.equal((await call("join", { nickname, device: "new" })).status, 400, String(nickname));

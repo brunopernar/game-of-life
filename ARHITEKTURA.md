@@ -1,6 +1,6 @@
 # Game of Life: arhitektura
 
-Web igra. Igrač sam odabere šansu da preživi i potvrdi. Ako preživi, bodovi mu rastu. Ako umre, više ne može igrati i ostaje mu ljestvica. Nema novca, samo bodovi.
+Web igra. Igrač sam odabere šansu da preživi i riskira. Ako preživi, bodovi mu rastu. Ako umre, više ne može igrati i ostaje mu ljestvica. Nema novca, samo bodovi.
 
 ## Što se gdje događa
 
@@ -23,9 +23,9 @@ Web igra. Igrač sam odabere šansu da preživi i potvrdi. Ako preživi, bodovi 
 
 ## Runda
 
-1. `POST /api/play` prima `{ "odds": 0.5 }`, broj od 0,00000001 do 1. Sve drugo vraća 400.
-2. Šansa se pretvara u cijeli broj: `units = odds * 100000000`.
-3. Izvlači se broj od 0 do 99999999. Igrač preživi ako je `roll < units`.
+1. `POST /api/play` prima `{ "odds": 0.5 }`, broj od 0,000000000001 do 1. Slider ide do 0,001, manje se upisuje. Sve drugo vraća 400.
+2. Šansa se pretvara u cijeli broj: `units = odds * 1000000000000`.
+3. Izvlači se broj od 0 do 999999999999. Igrač preživi ako je `roll < units`.
 4. Preživljavanje množi bodove s `1 / odds`. Početni iznos je 100. Smrt ne mijenja bodove.
 5. Ako runda nije upisana, odgovor je `unknown`, `dead` ili `too_fast` (manje od 1 sekunde od prošle).
 
@@ -52,6 +52,10 @@ Zbog množenja je šansa da se dosegne neki iznos podjednaka za oprezne i za hra
 3. `npm run dev` za igru, `npm test` za testove
 
 Ako se `DEVICE_SECRET` promijeni, igra zaboravlja sve otiske uređaja.
+
+## Testni način
+
+Varijabla `TEST_KEY` uključuje testni način. Tko jednom otvori `/api/tester?key=<TEST_KEY>`, u tom pregledniku nakon smrti dobije gumb za novu igru. Stari testni igrač pritom se briše s ljestvice. Bez varijable je isključeno. Na produkciji mora biti dug i nasumičan.
 
 ## Poznata ograničenja
 

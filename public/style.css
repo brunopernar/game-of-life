@@ -1,30 +1,39 @@
 :root { color-scheme: dark; --bone: #ece6da; --dim: #9d968a; --blood: #f0483e; --life: #7fd18b; }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #0d0c0c; color: var(--bone); font: 1.125rem/1.5 Georgia, serif; font-variant-numeric: lining-nums; }
-main { width: min(40rem, 100%); padding: 2rem 1.25rem; text-align: center; }
-h1 { margin: 0 0 2rem; font-size: 1rem; font-weight: normal; letter-spacing: .3em; text-transform: uppercase; color: var(--dim); }
+body { margin: 0; min-height: 100svh; display: grid; place-items: center; background: #0d0c0c; color: var(--bone); font: 1.0625rem/1.4 Georgia, serif; font-variant-numeric: lining-nums; }
+main { overflow-x: clip; width: min(40rem, 100%); padding: .75rem 1.25rem; text-align: center; }
+h1 { margin: 0 0 1rem; font-size: .9rem; font-weight: normal; letter-spacing: .3em; text-transform: uppercase; color: var(--dim); }
 h2 { font-size: 1.125rem; }
 a { color: inherit; }
 label { display: block; }
 .lead { font-size: 1.5rem; line-height: 1.3; }
 .small { font-size: .9rem; color: var(--dim); }
-.big { font-size: 2.25rem; font-variant-numeric: lining-nums tabular-nums; overflow-wrap: anywhere; }
-#message { color: var(--blood); }
-input:not([type=range]) { width: 100%; padding: .4rem; border: 0; border-bottom: 1px solid var(--dim); background: none; color: inherit; font-family: inherit; text-align: center; }
+#game p { margin: .5rem 0; }
+.big { font-size: 1.75rem; font-variant-numeric: lining-nums tabular-nums; overflow-wrap: anywhere; }
+#message { margin: 0 0 .5rem; color: var(--blood); }
+#message:empty { display: none; }
+input:not([type=range]) { width: 100%; padding: .2rem; border: 0; border-bottom: 1px solid var(--dim); background: none; color: inherit; font-family: inherit; text-align: center; }
 #nickname { font-size: 1.5rem; }
 input[type=range] { width: 100%; height: 2rem; accent-color: var(--blood); }
 /* Inset by half the slider's thumb, so marks line up with it. */
-#marks { position: relative; height: 5.5rem; margin: 0 8px; font-size: .75rem; color: var(--dim); }
+#marks { position: relative; height: 2rem; margin: 0 8px; font-size: .75rem; color: var(--dim); }
 #marks span { position: absolute; width: 1px; height: .35rem; background: var(--dim); }
 #marks .labelled { height: .7rem; background: var(--bone); }
-#marks b { position: absolute; top: .9rem; right: 50%; transform: translateX(50%); writing-mode: vertical-rl; font-weight: normal; }
-#example { min-height: 3em; margin: 0 0 1rem; }
-#presets { display: flex; flex-wrap: wrap; justify-content: center; gap: .4rem; }
-#presets button { margin: 0; padding: .35rem 0; width: 3.4rem; border-color: var(--dim); background: none; color: var(--bone); font-size: .95rem; }
-button { margin-top: 1rem; padding: .7rem 2.5rem; border: 1px solid var(--bone); background: var(--bone); color: #0d0c0c; font: inherit; cursor: pointer; }
+#marks b { position: absolute; top: .75rem; right: 50%; transform: translateX(50%); font-weight: normal; }
+/* The side margins leave room for the dot that falls off the slider. */
+#track { position: relative; margin: 0 3.5rem; }
+#track.out #slider { appearance: none; background: linear-gradient(var(--dim), var(--dim)) center / 100% 2px no-repeat; }
+#track.out #slider::-webkit-slider-thumb { appearance: none; width: 16px; height: 2rem; opacity: 0; }
+#track.out #slider::-moz-range-thumb { opacity: 0; }
+#fallen { position: absolute; left: calc(-1rem - 2.25rem * var(--depth)); top: calc(1rem + 2rem * var(--depth)); width: 1rem; height: 1rem; border-radius: 50%; background: var(--blood); box-shadow: 0 0 1rem var(--blood); transition: left .4s, top .4s; animation: fall .6s cubic-bezier(.5, 0, .6, 1.6), panic .12s .6s infinite alternate; }
+#game #quip { margin: 0; color: var(--blood); font-weight: bold; }
+#game #example { min-height: 2.8em; }
+#presets { display: grid; grid-template-columns: repeat(7, 1fr); gap: .3rem; }
+#presets button { margin: 0; padding: .25rem 0; border-color: var(--dim); background: none; color: var(--bone); font-size: .9rem; }
+button { margin-top: .5rem; padding: .6rem 2.5rem; border: 1px solid var(--bone); background: var(--bone); color: #0d0c0c; font: inherit; cursor: pointer; }
 button:disabled { opacity: .35; cursor: default; }
-button.link { border: 0; background: none; color: var(--dim); text-decoration: underline; }
+button.link { margin: 0; padding: .25rem 1rem; border: 0; background: none; color: var(--dim); text-decoration: underline; }
 :focus-visible { outline: 2px solid var(--blood); outline-offset: 3px; }
 
 #reveal { min-height: 24rem; }
@@ -35,12 +44,15 @@ button.link { border: 0; background: none; color: var(--dim); text-decoration: u
 .dies .verdict { color: var(--blood); }
 body:has(.tense:not([hidden])) { animation: heartbeat 1.1s infinite; }
 @keyframes appear { from { opacity: 0; transform: translateY(.6rem); } }
+@keyframes fall { from { left: 0; top: .5rem; } }
+@keyframes panic { from { transform: translate(-1px, 1px); } to { transform: translate(1px, -1px); } }
 @keyframes slam { from { opacity: 0; transform: scale(2.2); } }
 @keyframes heartbeat { 0%, 45%, 100% { background-color: #0d0c0c; } 12%, 32% { background-color: #260a09; } }
 
-.lists { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 2rem; text-align: left; }
-.lists ol { padding-left: 1.75rem; }
-.lists li { overflow-wrap: anywhere; }
+.lists { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; text-align: left; }
+.lists ol { padding: 0; list-style-position: inside; }
+.lists li { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .text { text-align: left; }
 
 @media (prefers-reduced-motion: reduce) { *, body:has(.tense:not([hidden])) { animation: none !important; } }
+@media (max-height: 660px) { main { padding-block: .25rem; } h1 { margin-bottom: .25rem; } }

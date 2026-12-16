@@ -4,7 +4,7 @@ const $ = (id) => document.getElementById(id);
 const wait = (ms) => new Promise((done) => setTimeout(done, ms));
 const show = (id) => ["join", "game", "reveal", "board"].forEach((s) => ($(s).hidden = s !== id));
 
-const formatOdds = (odds) => odds.toLocaleString("hr-HR", { maximumFractionDigits: 8 });
+const formatOdds = (odds) => odds.toLocaleString("hr-HR", { maximumFractionDigits: 12 });
 const formatScore = (score) =>
   score < 1e15
     ? score.toLocaleString("hr-HR", { maximumFractionDigits: score < 1000 ? 2 : 0 })
@@ -12,8 +12,19 @@ const formatScore = (score) =>
 
 const PRESETS = [...Array.from({ length: 19 }, (_, i) => (i + 1) / 20), 0.33, 0.67].sort((a, b) => a - b);
 
+const SLIDER_MIN = 0.001;
+// Shown when the typed odds fall off the slider: [below, text].
+const QUIPS = [
+  [1e-10, "Točka je napustila zgradu. Pozdravi obitelj."],
+  [1e-8, "Ovo više nije rizik, ovo je oporuka."],
+  [1e-6, "Slider je dao otkaz."],
+  [1e-4, "Ispao si s ljestvice. Doslovno."],
+  [SLIDER_MIN, "Ups. Točka je pala sa slidera."],
+];
+
 let player = null;
 let odds = 0.5;
+let tester = false;
 
 function device() {
   const gl = document.createElement("canvas").getContext("webgl");
@@ -41,7 +52,7 @@ function fill(list, rows) {
       const item = document.createElement("li");
       const points = document.createElement("strong");
       points.textContent = formatScore(score);
-      item.append(nickname, " ", points);
+      item.append(points, " ", nickname); // a long nickname is cut off, never the points
       return item;
     }),
   );
@@ -52,7 +63,7 @@ function fill(list, rows) {
 async function refresh(wantBoard = false) {
   try {
     const state = await api("state", { device: device() });
-    player = state.player;
+    ({ player, tester } = state);
     fill($("alive"), state.alive);
     fill($("dead"), state.dead);
     $("message").textContent = "";
@@ -64,6 +75,7 @@ async function refresh(wantBoard = false) {
   if (player.alive && !wantBoard) return showGame();
   $("epitaph").textContent = player.alive ? "" : `${player.nickname}, tvoja igra je gotova. Bodovi: ${formatScore(player.score)}`;
   $("back").hidden = !player.alive;
+  $("retry").hidden = player.alive || !tester;
   show("board");
 }
 
@@ -76,13 +88,13 @@ function showGame() {
 
 /** Pass typed = true while the user is typing, so their text is not rewritten. */
 function setOdds(value, typed = false) {
-  value = Math.round(value * 1e8) / 1e8; // the server rounds the same way
+  value = Math.round(value * 1e12) / 1e12; // the server rounds the same way
   odds = value;
-  const valid = value >= 1e-8 && value <= 1;
+  const valid = value >= 1e-12 && value <= 1;
   $("confirm").disabled = !valid;
   $("percent").textContent = valid
-    ? `${(value * 100).toLocaleString("hr-HR", { maximumFractionDigits: 6 })} %`
-    : "Upiši broj od 0,00000001 do 1.";
+    ? `${(value * 100).toLocaleString("hr-HR", { maximumFractionDigits: 10 })} %`
+    : "Upiši broj od 0,000000000001 do 1.";
   $("reward").textContent = valid ? formatScore(player.score / value) : "–";
   $("example").textContent = valid ? `Otprilike kao šansa da ${closest(value)[0]}.` : "";
   if (!typed) $("odds").value = formatOdds(value);
@@ -90,6 +102,12 @@ function setOdds(value, typed = false) {
     $("slider").value = Math.log10(value);
     $("slider").setAttribute("aria-valuetext", formatOdds(value));
   }
+  const quip = valid && QUIPS.find(([below]) => value < below)?.[1];
+  $("track").classList.toggle("out", !!quip);
+  $("fallen").hidden = $("quip").hidden = !quip;
+  $("quip").textContent = quip || "";
+  // 0 just below the slider's minimum, 1 at the smallest odds allowed.
+  if (quip) $("fallen").style.setProperty("--depth", (Math.log10(SLIDER_MIN) - Math.log10(value)) / 9);
 }
 
 function say(text, className = "") {
@@ -135,16 +153,16 @@ for (const value of PRESETS) {
   $("presets").append(button);
 }
 // Labelled marks at 1, 0.1, 0.01..., small ones at the presets.
-for (const [value, label] of [...PRESETS.map((p) => [p, ""]), ...Array.from({ length: 9 }, (_, i) => [10 ** -i, formatOdds(10 ** -i)])]) {
+for (const [value, label] of [...PRESETS.map((p) => [p, ""]), ...Array.from({ length: 4 }, (_, i) => [10 ** -i, formatOdds(10 ** -i)])]) {
   const mark = document.createElement("span");
-  mark.style.left = `${(1 + Math.log10(value) / 8) * 100}%`;
+  mark.style.left = `${(1 + Math.log10(value) / 3) * 100}%`;
   mark.className = label && "labelled";
   mark.append(document.createElement("b"));
   mark.lastChild.textContent = label;
   $("marks").append(mark);
 }
 
-$("slider").oninput = (e) => setOdds(Math.max(1e-8, Number((10 ** e.target.value).toPrecision(3))));
+$("slider").oninput = (e) => setOdds(Number((10 ** e.target.value).toPrecision(3)));
 $("odds").oninput = (e) => setOdds(Number(e.target.value.trim().replace(",", ".")), true);
 
 $("join").onsubmit = async (e) => {
@@ -176,10 +194,15 @@ $("game").onsubmit = async (e) => {
     $("message").textContent ||= "Runda nije potvrđena. Provjeri svoje stanje prije nove runde.";
     return;
   }
+  $("message").textContent = "";
   reveal(chosen);
 };
 
 $("show-board").onclick = () => refresh(true);
+$("retry").onclick = async () => {
+  await api("reset", {}).catch(() => {});
+  refresh();
+};
 $("back").onclick = () => refresh();
 
 refresh();

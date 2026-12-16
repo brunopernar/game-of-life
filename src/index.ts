@@ -5,6 +5,7 @@ import { multiplier, survives, toUnits, UNITS } from "./game.ts";
 interface Env {
   DB: D1Database;
   DEVICE_SECRET: string;
+  TEST_KEY?: string; // without it, test mode is off
   JOIN_LIMIT: { limit(options: { key: string }): Promise<{ success: boolean }> };
 }
 
@@ -18,22 +19,26 @@ interface Player {
 const COOKIE_DAYS = 400; // the longest browsers allow
 const MIN_GAP_MS = 1000;
 
-const playerId = (request: Request) =>
-  request.headers.get("Cookie")?.match(/(?:^|;\s*)player=([0-9a-f-]{36})(?:;|$)/)?.[1] ?? "";
+const cookie = (request: Request, name: string) =>
+  request.headers.get("Cookie")?.split(/;\s*/).find((c) => c.startsWith(`${name}=`))?.slice(name.length + 1) ?? "";
+
+const playerId = (request: Request) => cookie(request, "player");
+
+/** The owner's browser, marked by opening /api/tester?key=TEST_KEY once. It may start again after dying. */
+const isTester = (request: Request, env: Env) => !!env.TEST_KEY && cookie(request, "tester") === env.TEST_KEY;
 
 const error = (status: number, code: string) => Response.json({ error: code }, { status });
 
 // Never send the id: anyone who has it can play as that player.
 const visible = (p: Player) => ({ nickname: p.nickname, score: p.score, alive: p.alive === 1 });
 
-function withCookie(request: Request, player: Player, body: unknown) {
+function setCookie(request: Request, name: string, value: string) {
   const secure = new URL(request.url).protocol === "https:" ? "; Secure" : "";
-  return Response.json(body, {
-    headers: {
-      "Set-Cookie": `player=${player.id}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${COOKIE_DAYS * 86400}${secure}`,
-    },
-  });
+  return { "Set-Cookie": `${name}=${value}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${COOKIE_DAYS * 86400}${secure}` };
 }
+
+const withCookie = (request: Request, player: Player, body: unknown) =>
+  Response.json(body, { headers: setCookie(request, "player", player.id) });
 
 const byId = (env: Env, id: string) =>
   env.DB.prepare("SELECT id, nickname, score, alive FROM players WHERE id = ?").bind(id).first<Player>();
@@ -42,6 +47,9 @@ const byId = (env: Env, id: string) =>
 // mobile carrier), so it must never hand over someone's living player.
 const deadByDevice = (env: Env, hash: string) =>
   env.DB.prepare("SELECT id, nickname, score, alive FROM players WHERE device_hash = ? AND alive = 0").bind(hash).first<Player>();
+
+const findPlayer = async (request: Request, env: Env, hash: string) =>
+  (await byId(env, playerId(request))) ?? (isTester(request, env) ? null : await deadByDevice(env, hash));
 
 async function top(env: Env, alive: 0 | 1) {
   const { results } = await env.DB.prepare(
@@ -52,11 +60,11 @@ async function top(env: Env, alive: 0 | 1) {
 
 async function state(request: Request, env: Env, hash: string) {
   const [player, alive, dead] = await Promise.all([
-    byId(env, playerId(request)).then((p) => p ?? deadByDevice(env, hash)),
+    findPlayer(request, env, hash),
     top(env, 1),
     top(env, 0),
   ]);
-  const body = { player: player && visible(player), alive, dead };
+  const body = { player: player && visible(player), alive, dead, tester: isTester(request, env) || undefined };
   return player ? withCookie(request, player, body) : Response.json(body);
 }
 
@@ -64,7 +72,7 @@ async function join(request: Request, env: Env, ip: string, hash: string, nickna
   const name = typeof nickname === "string" ? nickname.trim() : "";
   if (name.length > 20 || !/[\p{L}\p{N}]/u.test(name)) return error(400, "bad_nickname");
 
-  let player = (await byId(env, playerId(request))) ?? (await deadByDevice(env, hash));
+  let player = await findPlayer(request, env, hash);
   if (!player) {
     if (!(await env.JOIN_LIMIT.limit({ key: network(ip) })).success) return error(429, "too_many");
     player = (await env.DB.prepare(
@@ -94,11 +102,22 @@ async function play(request: Request, env: Env, odds: unknown) {
   return player.alive ? error(429, "too_fast") : error(403, "dead");
 }
 
+/** Test mode only: removes the tester's own player, so they can join again. */
+async function reset(request: Request, env: Env) {
+  if (!isTester(request, env)) return error(404, "not_found");
+  await env.DB.prepare("DELETE FROM players WHERE id = ?").bind(playerId(request)).run();
+  return Response.json({});
+}
+
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
-    const { pathname } = new URL(request.url);
-    if (!["/api/state", "/api/join", "/api/play"].includes(pathname)) return error(404, "not_found");
+    const { pathname, searchParams } = new URL(request.url);
+    if (pathname === "/api/tester" && env.TEST_KEY && searchParams.get("key") === env.TEST_KEY)
+      return new Response(null, { status: 302, headers: { Location: "/", ...setCookie(request, "tester", env.TEST_KEY) } });
+    if (!["/api/state", "/api/join", "/api/play", "/api/reset"].includes(pathname)) return error(404, "not_found");
     if (request.method !== "POST") return error(405, "method_not_allowed");
+
+    if (pathname === "/api/reset") return reset(request, env);
 
     const body: any = await request.json().catch(() => null);
     if (pathname === "/api/play") return play(request, env, body?.odds);

@@ -22,16 +22,20 @@
     </form>
 
     <form id="game" hidden>
-      <p><span id="name"></span><br><strong id="score" class="big"></strong> bodova</p>
+      <p><span id="name"></span>: <strong id="score"></strong> bodova</p>
       <label for="odds">Šansa da preživiš</label>
       <input id="odds" class="big" inputmode="decimal" autocomplete="off" aria-describedby="percent">
       <p id="percent" class="small"></p>
-      <input id="slider" type="range" min="-8" max="0" step="0.01" aria-label="Šansa da preživiš">
-      <div id="marks" aria-hidden="true"></div>
+      <div id="track">
+        <input id="slider" type="range" min="-3" max="0" step="0.005" aria-label="Šansa da preživiš">
+        <div id="marks" aria-hidden="true"></div>
+        <div id="fallen" aria-hidden="true" hidden></div>
+      </div>
+      <p id="quip" hidden></p>
       <p id="example" class="example"></p>
       <div id="presets" role="group" aria-label="Česte šanse"></div>
       <p>Ako preživiš: <strong id="reward"></strong> bodova</p>
-      <button id="confirm">Potvrdi</button>
+      <button id="confirm">Riskiraj</button>
       <p class="small">Ako umreš, gotovo je. Zauvijek.</p>
       <button type="button" id="show-board" class="link">Ljestvica</button>
     </form>
@@ -44,6 +48,7 @@
         <div><h2>Živi</h2><ol id="alive"></ol></div>
         <div><h2>Mrtvi</h2><ol id="dead"></ol></div>
       </div>
+      <button type="button" id="retry">Nova igra (test)</button>
       <button type="button" id="back" class="link">Natrag u igru</button>
     </section>
   </main>
