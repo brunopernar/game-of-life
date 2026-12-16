@@ -1,0 +1,116 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { after, before, beforeEach, test } from "node:test";
+import { getPlatformProxy } from "wrangler";
+import { network } from "../src/device.ts";
+import { multiplier, survives, toUnits } from "../src/game.ts";
+import worker from "../src/index.ts";
+
+let proxy: any;
+let env: any;
+
+before(async () => {
+  proxy = await getPlatformProxy({ persist: false });
+  env = { DB: proxy.env.DB, DEVICE_SECRET: "test" };
+  const sql = readFileSync(new URL("../migrations/0001_init.sql", import.meta.url), "utf8");
+  for (const statement of sql.split(";")) if (statement.trim()) await env.DB.prepare(statement).run();
+});
+beforeEach(() => env.DB.prepare("DELETE FROM players").run());
+after(() => proxy.dispose());
+
+async function call(path: string, body: unknown, { cookie = "", ip = "1.2.3.4" } = {}) {
+  const res = await worker.fetch(
+    new Request(`http://localhost/api/${path}`, {
+      method: "POST",
+      headers: { Cookie: cookie, "CF-Connecting-IP": ip },
+      body: JSON.stringify(body),
+    }),
+    env,
+  );
+  const text = await res.text();
+  return { status: res.status, text, body: JSON.parse(text), cookie: res.headers.get("Set-Cookie")?.split(";")[0] ?? "" };
+}
+const join = (device = "phone") => call("join", { nickname: "Ana", device });
+const rested = () => env.DB.prepare("UPDATE players SET last_played_at = 0").run();
+
+test("survival is decided exactly at the boundary", () => {
+  const half = toUnits(0.5)!;
+  assert.equal(survives(half, 49_999_999), true);
+  assert.equal(survives(half, 50_000_000), false);
+  const tiny = toUnits(0.00000001)!;
+  assert.equal(survives(tiny, 0), true);
+  assert.equal(survives(tiny, 1), false);
+  assert.equal(survives(toUnits(1)!, 99_999_999), true);
+});
+
+test("the score multiplies by 1 / odds", () => {
+  assert.equal(multiplier(toUnits(0.5)!), 2);
+  assert.equal(multiplier(toUnits(0.1)!), 10);
+  assert.equal(multiplier(toUnits(1)!), 1);
+});
+
+test("IPv6 addresses in one /64 block are one network", () => {
+  assert.equal(network("2001:db8:0:1::5"), network("2001:0db8:0000:0001:aaaa:bbbb:cccc:dddd"));
+  assert.notEqual(network("2001:db8:0:1::5"), network("2001:db8:0:2::5"));
+  assert.equal(network("::ffff:1.2.3.4"), "1.2.3.4");
+});
+
+test("a new player can play at once, but not twice within a second", async () => {
+  const { cookie } = await join();
+  const first = await call("play", { odds: 1 }, { cookie });
+  assert.deepEqual(first.body, { player: { nickname: "Ana", score: 100, alive: true } });
+  assert.equal((await call("play", { odds: 1 }, { cookie })).status, 429);
+});
+
+test("death is final, keeps the score and shows on the dead list", async () => {
+  const { cookie } = await join();
+  const died = await call("play", { odds: 0.00000001 }, { cookie });
+  assert.deepEqual(died.body, { player: { nickname: "Ana", score: 100, alive: false } });
+  await rested();
+  assert.equal((await call("play", { odds: 1 }, { cookie })).status, 403);
+  const { body } = await call("state", { device: "phone" }, { cookie });
+  assert.deepEqual(body.dead, [{ nickname: "Ana", score: 100 }]);
+  assert.deepEqual(body.alive, []);
+});
+
+test("20 simultaneous requests save exactly one round", async () => {
+  const { cookie } = await join();
+  const all = await Promise.all(Array.from({ length: 20 }, () => call("play", { odds: 1 }, { cookie })));
+  assert.equal(all.filter((r) => r.status === 200).length, 1);
+});
+
+test("a known device gets its player back without a cookie, alive or dead", async () => {
+  const { cookie } = await join();
+  assert.equal((await call("state", { device: "phone" })).cookie, cookie);
+  await call("play", { odds: 0.00000001 }, { cookie });
+  const again = await call("join", { nickname: "Novi", device: "phone" });
+  assert.equal(again.cookie, cookie);
+  assert.deepEqual(again.body.player, { nickname: "Ana", score: 100, alive: false });
+});
+
+test("another device or network is another player", async () => {
+  const { cookie } = await join();
+  assert.notEqual((await join("laptop")).cookie, cookie);
+  assert.equal((await call("state", { device: "phone" }, { ip: "5.6.7.8" })).body.player, null);
+});
+
+test("bad input is refused", async () => {
+  const { cookie } = await join();
+  for (const odds of [0, -1, 1.1, 0.000000001, "0.5", null])
+    assert.equal((await call("play", { odds }, { cookie })).status, 400, String(odds));
+  for (const nickname of ["", "   ", "x".repeat(21), 5])
+    assert.equal((await call("join", { nickname, device: "new" })).status, 400, String(nickname));
+  assert.equal((await call("state", {})).status, 400);
+  assert.equal((await call("play", { odds: 0.5 })).status, 404);
+});
+
+test("responses never contain the player id or device hash", async () => {
+  const joined = await join();
+  const { cookie } = joined;
+  const row = await env.DB.prepare("SELECT id, device_hash FROM players").first();
+  const replies = [joined, await call("state", { device: "phone" }, { cookie }), await call("play", { odds: 1 }, { cookie })];
+  for (const { text } of replies) {
+    assert.ok(!text.includes(row.id));
+    assert.ok(!text.includes(row.device_hash));
+  }
+});

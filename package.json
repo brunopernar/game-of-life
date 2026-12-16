@@ -1,0 +1,12 @@
+{
+  "name": "game-of-life",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler d1 migrations apply DB --local && wrangler dev",
+    "test": "node --test test/game.test.ts"
+  },
+  "devDependencies": {
+    "wrangler": "^4.174.0"
+  }
+}

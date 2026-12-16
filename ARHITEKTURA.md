@@ -1,86 +1,60 @@
 # Game of Life: arhitektura
 
-Web igra. Igrač sliderom odabere šansu za pobjedu i igra rundu. Ako pobijedi, smije igrati ponovo. Ako izgubi, njegova IP adresa je trajno banirana. Nema pravog novca.
+Web igra. Igrač sam odabere šansu da preživi i potvrdi. Ako preživi, bodovi mu rastu. Ako umre, više ne može igrati i ostaje mu ljestvica. Nema novca, samo bodovi.
 
-## Tehnologije
+## Što se gdje događa
 
-- Next.js (App Router, TypeScript) na Vercelu
-- Supabase (Postgres)
+| Mjesto | Uloga |
+|---|---|
+| Računalo | Kod, testovi i cijela igra s lokalnom bazom |
+| GitHub | Kod i povijest. Push ne objavljuje igru |
+| Cloudflare Workers | Stranice, provjera unosa i uređaja, izvlačenje broja |
+| Cloudflare D1 | Baza, dostupna samo kroz Worker |
 
 ## Pravila koja se ne smiju prekršiti
 
 1. O ishodu odlučuje samo server. Preglednik šalje jedino odabranu šansu.
-2. Preglednik nikad ne pristupa Supabaseu i ne dobiva nijedan ključ.
-3. Provjera bana, upis runde i upis bana događaju se u jednoj transakciji.
-4. Rezultat se vraća igraču tek nakon upisa u bazu.
-5. Ako baza ne radi, igra se ne može igrati.
-6. Sirova IP adresa se nigdje ne sprema i ne ispisuje u logove.
+2. Provjera i upis runde su jedna SQL naredba, pa istodobni zahtjevi ne mogu zaobići smrt.
+3. Rezultat se vraća tek nakon upisa, a animacija počinje tek nakon toga. Zatvaranje stranice ništa ne mijenja.
+4. Ako baza ne radi, igra se ne može igrati.
+5. Oznaka igrača i otisak uređaja nikad se ne šalju u odgovoru. Tko ima oznaku, može igrati kao taj igrač.
+6. Sirova IP adresa i podaci o uređaju ne spremaju se i ne ispisuju u logove.
+7. Sučelje nikad ne spominje način da se počne ispočetka.
 
-## Tijek runde
+## Runda
 
-1. `POST /api/play` prima `{ "winChance": 50 }`. Dopušten je cijeli broj od 1 do 99; sve drugo vraća 400.
-2. Server čita IP iz zaglavlja `x-forwarded-for`, koje postavlja Vercel.
-3. IPv6 adresa se prije hashiranja skraćuje na /64 blok.
-4. Računa se `ip_hash = HMAC-SHA256(IP, IP_HASH_SECRET)`.
-5. Izvlači se `roll = crypto.randomInt(10000)`, dakle broj od 0 do 9999.
-6. Poziva se SQL funkcija `play(ip_hash, win_chance, roll)`, koja redom:
-   - zaključa taj `ip_hash` (`pg_advisory_xact_lock`)
-   - ako ban postoji, vraća `banned` i ne upisuje ništa
-   - ako je prošla runda bila prije manje od 1 sekunde, vraća `too_fast`
-   - računa pobjedu: `roll < win_chance * 100`
-   - upisuje rundu u `plays`
-   - kod poraza upisuje i red u `bans`
+1. `POST /api/play` prima `{ "odds": 0.5 }`, broj od 0,00000001 do 1. Sve drugo vraća 400.
+2. Šansa se pretvara u cijeli broj: `units = odds * 100000000`.
+3. Izvlači se broj od 0 do 99999999. Igrač preživi ako je `roll < units`.
+4. Preživljavanje množi bodove s `1 / odds`. Početni iznos je 100. Smrt ne mijenja bodove.
+5. Ako runda nije upisana, odgovor je `unknown`, `dead` ili `too_fast` (manje od 1 sekunde od prošle).
 
-## Baza
+Zbog množenja je šansa da se dosegne neki iznos podjednaka za oprezne i za hrabre igrače.
 
-### `plays`
+## Jedan uređaj, jedan život
 
-| Stupac | Tip | Napomena |
-|---|---|---|
-| `id` | bigint, identity | primarni ključ |
-| `ip_hash` | text | indeks zajedno s `created_at` |
-| `win_chance` | smallint | 1 do 99 |
-| `roll` | smallint | 0 do 9999 |
-| `won` | boolean | |
-| `created_at` | timestamptz | zadano `now()` |
+- Kolačić s nasumičnom oznakom: `HttpOnly`, `SameSite=Lax`, 400 dana, `Secure` preko HTTPS-a.
+- Otisak: `HMAC-SHA256(mreža + podaci o uređaju, DEVICE_SECRET)`. IPv6 se skraćuje na /64 blok.
+- Ako kolačića nema, a otisak je poznat, server vraća istog igrača, živog ili mrtvog.
 
-### `bans`
+## API
 
-| Stupac | Tip | Napomena |
-|---|---|---|
-| `ip_hash` | text | primarni ključ |
-| `play_id` | bigint | runda kojom je izgubio |
-| `created_at` | timestamptz | zadano `now()` |
+- `POST /api/state` `{ device }`: igrač i obje ljestvice (10 živih, 10 mrtvih)
+- `POST /api/join` `{ nickname, device }`: novi igrač, ili postojeći ako je uređaj poznat
+- `POST /api/play` `{ odds }`: runda
 
-RLS je uključen na obje tablice, bez ijedne politike. Funkciju `play` smije izvršiti samo `service_role`; pravo izvršavanja oduzima se ulogama `public`, `anon` i `authenticated`.
+## Pokretanje
 
-## Ekrani
+1. `npm install`
+2. Datoteka `.dev.vars` s redom `DEVICE_SECRET=<dug nasumični niz>`. Ne smije u git.
+3. `npm run dev` za igru, `npm test` za testove
 
-- **Igra:** slider, gumb, broj uzastopnih pobjeda
-- **Ban:** poruka da je s ove mreže netko izgubio. Server ga prikazuje odmah pri učitavanju ako ban postoji.
-- **Privatnost:** kratka obavijest da se sprema hash IP adrese i zašto
+Ako se `DEVICE_SECRET` promijeni, igra zaboravlja sve otiske uređaja.
 
-## Varijable okoline
+## Poznata ograničenja
 
-- `SUPABASE_URL`
-- `SUPABASE_SECRET_KEY` (novi ključ `sb_secret_...`, samo na serveru)
-- `IP_HASH_SECRET` (dug nasumični niz; ako se promijeni, svi postojeći banovi prestaju vrijediti)
-
-Prave vrijednosti idu u `.env.local`, koji ne smije u git, i u postavke projekta na Vercelu.
-
-## Testiranje
-
-- Lokalno se koristi zasebna baza, ne produkcijska.
-- Lokalno se IP uzima iz varijable `DEV_FAKE_IP`, koja u produkciji nema učinka.
-- Obavezni testovi:
-  - `roll` točno na granici (npr. 4999 i 5000 uz šansu 50)
-  - banirani IP ne može igrati
-  - od 20 istodobnih zahtjeva nijedna runda ne prolazi nakon prvog poraza
-  - neispravna šansa (0, 100, 50.5, tekst) vraća 400
-
-## Još nije odlučeno
-
-Ne ugrađivati bez potvrde.
-
-- **Kolačić uz IP ban:** prati isti preglednik kad promijeni mrežu.
-- **Bodovi:** kod pobjede se množe sa `100 / šansa`, da se isplati riskirati.
+- Promjena mreže uz brisanje kolačića, drugi preglednik ili lažirani podaci o uređaju mogu dati novi život. Sljedeći korak bila bi prijava računom.
+- Dva jednaka mobitela na istoj mreži mogu biti prepoznata kao isti igrač.
+- Prepoznavanje uređaja možda traži privolu prema pravilima EU-a. Provjeriti prije većeg oglašavanja.
+- Nadimci se ne provjeravaju. Neprimjerene treba ukloniti u Cloudflare sučelju.
+- Besplatni plan ima dnevna ograničenja.
