@@ -67,6 +67,15 @@ Ako se `DEVICE_SECRET` promijeni, igra zaboravlja sve otiske uređaja.
 
 Varijabla `TEST_KEY` uključuje testni način. Tko jednom otvori `/api/tester?key=<TEST_KEY>`, u tom pregledniku nakon smrti dobije gumb za novu igru. Stari testni igrač pritom se briše s ljestvice. Bez varijable je isključeno. Na produkciji mora biti dug i nasumičan.
 
+## Objava
+
+Igra je na https://the-game-of-life.bruno-pernar9.workers.dev
+
+1. Nova migracija, ako postoji: `npx wrangler d1 migrations apply DB --remote`
+2. `npx wrangler deploy`
+
+Push na GitHub ne objavljuje igru. `DEVICE_SECRET` i `TEST_KEY` su tajne na Cloudflareu i mijenjaju se s `npx wrangler secret put`.
+
 ## Poznata ograničenja
 
 - Promjena mreže uz brisanje kolačića, drugi preglednik ili lažirani podaci o uređaju mogu dati novi život. Sljedeći korak bila bi prijava računom.

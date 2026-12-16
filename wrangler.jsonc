@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "game-of-life",
+  "name": "the-game-of-life",
   "main": "src/index.ts",
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat"],
@@ -13,8 +13,9 @@
     {
       "binding": "DB",
       "database_name": "game-of-life",
-      // Replaced with the real id when the live database is created.
-      "database_id": "00000000-0000-0000-0000-000000000000"
+      "database_id": "f39690b1-19c4-4216-8062-206b03c18422",
+      // Names the local database on the developer's PC.
+      "preview_database_id": "00000000-0000-0000-0000-000000000000"
     }
   ]
 }
