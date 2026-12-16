@@ -76,6 +76,8 @@ Igra je na https://the-game-of-life.foxdox.workers.dev
 
 Push na GitHub ne objavljuje igru. `DEVICE_SECRET` i `TEST_KEY` su tajne na Cloudflareu i mijenjaju se s `npx wrangler secret put`.
 
+Posjećenost: Cloudflare → Web Analytics.
+
 ## Poznata ograničenja
 
 - Promjena mreže uz brisanje kolačića, drugi preglednik ili lažirani podaci o uređaju mogu dati novi život. Sljedeći korak bila bi prijava računom.
