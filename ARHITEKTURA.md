@@ -82,7 +82,7 @@ Push na GitHub ne objavljuje igru. `DEVICE_SECRET` i `TEST_KEY` su tajne na Clou
 - Smrt na jednom mobitelu može blokirati jednak mobitel na istoj mreži, i kod mobilnog operatera.
 - Tko prije smrti otvori više privatnih prozora, može pripremiti više života.
 - Ograničenje od 10 igrača u minuti usporava skripte, ali ih ne zaustavlja.
-- Stranica o privatnosti još nema kontakt za brisanje podataka.
+- Kontakt za privatnost je GitHub Issues: javan je i traži GitHub račun.
 - Prepoznavanje uređaja možda traži privolu prema pravilima EU-a. Provjeriti prije većeg oglašavanja.
 - Filter prostota ne hvata sve. Ostale neprimjerene nadimke treba ukloniti u Cloudflare sučelju.
 - Besplatni plan ima dnevna ograničenja.
