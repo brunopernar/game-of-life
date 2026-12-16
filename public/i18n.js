@@ -49,6 +49,7 @@ const TEXT = {
     dies: "UMRIJETI",
     now: (score) => `U džepu sada imaš ${score}.`,
     next: "Dalje",
+    skip: "Preskoči",
     quips: [
       "Točka je napustila zgradu. Pozdravi obitelj.",
       "Ovo više nije rizik, ovo je oporuka.",
@@ -112,6 +113,7 @@ const TEXT = {
     dies: "DEAD",
     now: (score) => `You now have ${score} in your pocket.`,
     next: "Continue",
+    skip: "Skip",
     quips: [
       "The dot has left the building. Say goodbye to your family.",
       "This isn't a risk any more, it's a will.",

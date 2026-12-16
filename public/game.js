@@ -125,37 +125,44 @@ function setOdds(value, typed = false) {
   if (quip) $("fallen").style.setProperty("--depth", (Math.log10(SLIDER_MIN) - Math.log10(value)) / 9);
 }
 
+/** Takes a function, so the line can be written again when the language changes. */
 function say(text, className = "") {
   const line = document.createElement("p");
-  line.textContent = text;
+  line.write = () => (line.textContent = text());
+  line.write();
   line.className = className;
   $("reveal").append(line);
 }
 
 async function reveal(chosen) {
-  const [, first, second] = closest(chosen, lang); // the closest one was already under the slider
+  const example = (i) => closest(chosen, lang)[i]; // 0 was already under the slider
+  const skipped = new Promise((done) => ($("skip").onclick = done));
+  const pause = (ms) => Promise.race([wait(ms), skipped]);
   $("reveal").replaceChildren();
   $("reveal").className = "tense";
   tensionSounds(); // a little longer than the waits below
   show("reveal");
-  say(t("yourOdds", formatOdds(chosen)));
-  await wait(3000);
-  say(t("like", first), "example");
-  await wait(5400);
-  say(t("or", second), "example");
-  await wait(5400);
-  say(t("decided"));
-  await wait(4400);
+  $("skip").hidden = false;
+  say(() => t("yourOdds", formatOdds(chosen)));
+  await pause(2400);
+  say(() => t("like", example(1)), "example");
+  await pause(4300);
+  say(() => t("or", example(2)), "example");
+  await pause(4300);
+  say(() => t("decided"));
+  await pause(3500);
+  $("skip").hidden = true;
   verdictSounds(player.alive);
   $("reveal").className = player.alive ? "lives" : "dies";
-  say(t(player.alive ? "alive" : "dies"), "verdict");
+  say(() => t(player.alive ? "alive" : "dies"), "verdict");
   await wait(1500);
   if (!player.alive) {
     await wait(2000);
     return refresh();
   }
-  say(t("now", formatScore(player.score)));
+  say(() => t("now", formatScore(player.score)));
   const next = document.createElement("button");
+  next.dataset.t = "next";
   next.textContent = t("next");
   next.onclick = () => {
     gameSounds();
@@ -277,6 +284,7 @@ startLanguage(() => {
   if (!$("game").hidden) setOdds(odds || 0.5);
   if (!$("game").hidden) $("score").textContent = formatScore(player.score);
   if (!$("board").hidden) showBoard();
+  for (const line of $("reveal").querySelectorAll("p")) line.write();
 });
 showNumbers();
 startSound($("sound"));

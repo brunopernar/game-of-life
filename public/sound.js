@@ -115,10 +115,10 @@ export function storySounds() {
   change([], 0.3);
   scene = [
     play("lampa", 0, 3),
-    play("koraci-tvoji", 1),
-    play("nalet-vjetra", 14),
-    play("koraci-neznanca", 15.5, 4),
-    play("pojava", 19.5),
+    play("koraci-tvoji", 0),
+    play("nalet-vjetra", 11),
+    play("koraci-neznanca", 11.5, 4),
+    play("pojava", 15.3),
   ];
 }
 
@@ -132,7 +132,7 @@ export function tensionSounds() {
   start();
   setWind(0);
   change([], 0.3);
-  scene = [play("srce", 0, 9), play("disanje", 0.3, 8), play("napetost", 0, 9)];
+  scene = [play("srce", 0, 7), play("disanje", 0.3, 6), play("napetost", 0, 7)];
 }
 
 export function verdictSounds(alive) {
