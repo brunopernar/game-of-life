@@ -5,6 +5,10 @@
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat"],
   "assets": { "directory": "public" },
+  "ratelimits": [
+    // New players per network per minute.
+    { "name": "JOIN_LIMIT", "namespace_id": "1001", "simple": { "limit": 10, "period": 60 } }
+  ],
   "d1_databases": [
     {
       "binding": "DB",

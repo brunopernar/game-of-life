@@ -1,10 +1,11 @@
 import { randomInt, randomUUID } from "node:crypto";
-import { deviceHash } from "./device.ts";
+import { deviceHash, network } from "./device.ts";
 import { multiplier, survives, toUnits, UNITS } from "./game.ts";
 
 interface Env {
   DB: D1Database;
   DEVICE_SECRET: string;
+  JOIN_LIMIT: { limit(options: { key: string }): Promise<{ success: boolean }> };
 }
 
 interface Player {
@@ -14,7 +15,6 @@ interface Player {
   alive: number;
 }
 
-const COOKIE = "player";
 const COOKIE_DAYS = 400; // the longest browsers allow
 const MIN_GAP_MS = 1000;
 
@@ -30,7 +30,7 @@ function withCookie(request: Request, player: Player, body: unknown) {
   const secure = new URL(request.url).protocol === "https:" ? "; Secure" : "";
   return Response.json(body, {
     headers: {
-      "Set-Cookie": `${COOKIE}=${player.id}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${COOKIE_DAYS * 86400}${secure}`,
+      "Set-Cookie": `player=${player.id}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${COOKIE_DAYS * 86400}${secure}`,
     },
   });
 }
@@ -38,8 +38,10 @@ function withCookie(request: Request, player: Player, body: unknown) {
 const byId = (env: Env, id: string) =>
   env.DB.prepare("SELECT id, nickname, score, alive FROM players WHERE id = ?").bind(id).first<Player>();
 
-const byDevice = (env: Env, hash: string) =>
-  env.DB.prepare("SELECT id, nickname, score, alive FROM players WHERE device_hash = ?").bind(hash).first<Player>();
+// Only the dead are recognised by device. Strangers can share a fingerprint (same phone, same
+// mobile carrier), so it must never hand over someone's living player.
+const deadByDevice = (env: Env, hash: string) =>
+  env.DB.prepare("SELECT id, nickname, score, alive FROM players WHERE device_hash = ? AND alive = 0").bind(hash).first<Player>();
 
 async function top(env: Env, alive: 0 | 1) {
   const { results } = await env.DB.prepare(
@@ -50,7 +52,7 @@ async function top(env: Env, alive: 0 | 1) {
 
 async function state(request: Request, env: Env, hash: string) {
   const [player, alive, dead] = await Promise.all([
-    byId(env, playerId(request)).then((p) => p ?? byDevice(env, hash)),
+    byId(env, playerId(request)).then((p) => p ?? deadByDevice(env, hash)),
     top(env, 1),
     top(env, 0),
   ]);
@@ -58,17 +60,16 @@ async function state(request: Request, env: Env, hash: string) {
   return player ? withCookie(request, player, body) : Response.json(body);
 }
 
-async function join(request: Request, env: Env, hash: string, nickname: unknown) {
+async function join(request: Request, env: Env, ip: string, hash: string, nickname: unknown) {
   const name = typeof nickname === "string" ? nickname.trim() : "";
-  if (name.length < 1 || name.length > 20) return error(400, "bad_nickname");
+  if (name.length > 20 || !/[\p{L}\p{N}]/u.test(name)) return error(400, "bad_nickname");
 
-  let player = await byId(env, playerId(request));
+  let player = (await byId(env, playerId(request))) ?? (await deadByDevice(env, hash));
   if (!player) {
-    // A device that is already known keeps its player, alive or dead.
-    await env.DB.prepare(
-      "INSERT INTO players (id, device_hash, nickname) VALUES (?, ?, ?) ON CONFLICT (device_hash) DO NOTHING",
-    ).bind(randomUUID(), hash, name).run();
-    player = (await byDevice(env, hash))!;
+    if (!(await env.JOIN_LIMIT.limit({ key: network(ip) })).success) return error(429, "too_many");
+    player = (await env.DB.prepare(
+      "INSERT INTO players (id, device_hash, nickname) VALUES (?, ?, ?) RETURNING id, nickname, score, alive",
+    ).bind(randomUUID(), hash, name).first<Player>())!;
   }
   return withCookie(request, player, { player: visible(player) });
 }
@@ -104,7 +105,8 @@ export default {
 
     const device = body?.device;
     if (typeof device !== "string" || !device || device.length > 1000) return error(400, "bad_device");
-    const hash = deviceHash(request.headers.get("CF-Connecting-IP") ?? "local", device, env.DEVICE_SECRET);
-    return pathname === "/api/state" ? state(request, env, hash) : join(request, env, hash, body.nickname);
+    const ip = request.headers.get("CF-Connecting-IP") ?? "local";
+    const hash = deviceHash(ip, device, env.DEVICE_SECRET);
+    return pathname === "/api/state" ? state(request, env, hash) : join(request, env, ip, hash, body.nickname);
   },
 };

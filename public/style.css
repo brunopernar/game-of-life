@@ -14,7 +14,14 @@ label { display: block; }
 input:not([type=range]) { width: 100%; padding: .4rem; border: 0; border-bottom: 1px solid var(--dim); background: none; color: inherit; font-family: inherit; text-align: center; }
 #nickname { font-size: 1.5rem; }
 input[type=range] { width: 100%; height: 2rem; accent-color: var(--blood); }
-.ends { display: flex; justify-content: space-between; }
+/* Inset by half the slider's thumb, so marks line up with it. */
+#marks { position: relative; height: 5.5rem; margin: 0 8px; font-size: .75rem; color: var(--dim); }
+#marks span { position: absolute; width: 1px; height: .35rem; background: var(--dim); }
+#marks .labelled { height: .7rem; background: var(--bone); }
+#marks b { position: absolute; top: .9rem; right: 50%; transform: translateX(50%); writing-mode: vertical-rl; font-weight: normal; }
+#example { min-height: 3em; margin: 0 0 1rem; }
+#presets { display: flex; flex-wrap: wrap; justify-content: center; gap: .4rem; }
+#presets button { margin: 0; padding: .35rem 0; width: 3.4rem; border-color: var(--dim); background: none; color: var(--bone); font-size: .95rem; }
 button { margin-top: 1rem; padding: .7rem 2.5rem; border: 1px solid var(--bone); background: var(--bone); color: #0d0c0c; font: inherit; cursor: pointer; }
 button:disabled { opacity: .35; cursor: default; }
 button.link { border: 0; background: none; color: var(--dim); text-decoration: underline; }
@@ -22,7 +29,7 @@ button.link { border: 0; background: none; color: var(--dim); text-decoration: u
 
 #reveal { min-height: 24rem; }
 #reveal p { font-size: 1.35rem; animation: appear 1s both; }
-#reveal .example { color: var(--dim); font-style: italic; }
+.example { color: var(--dim); font-style: italic; }
 #reveal .verdict { margin: 1.5rem 0; font-size: clamp(3rem, 14vw, 5.5rem); line-height: 1; letter-spacing: .05em; animation: slam .5s both; }
 .lives .verdict { color: var(--life); }
 .dies .verdict { color: var(--blood); }

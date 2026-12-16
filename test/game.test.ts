@@ -11,7 +11,7 @@ let env: any;
 
 before(async () => {
   proxy = await getPlatformProxy({ persist: false });
-  env = { DB: proxy.env.DB, DEVICE_SECRET: "test" };
+  env = { DB: proxy.env.DB, DEVICE_SECRET: "test", JOIN_LIMIT: { limit: async () => ({ success: true }) } };
   const sql = readFileSync(new URL("../migrations/0001_init.sql", import.meta.url), "utf8");
   for (const statement of sql.split(";")) if (statement.trim()) await env.DB.prepare(statement).run();
 });
@@ -62,6 +62,17 @@ test("a new player can play at once, but not twice within a second", async () =>
   assert.equal((await call("play", { odds: 1 }, { cookie })).status, 429);
 });
 
+test("surviving at 0.5 saves a doubled score", async () => {
+  for (let i = 0; ; i++) {
+    const { cookie } = await join(`phone ${i}`);
+    const { body } = await call("play", { odds: 0.5 }, { cookie });
+    if (!body.player.alive) continue;
+    assert.equal(body.player.score, 200);
+    assert.equal((await call("state", { device: "x" }, { cookie })).body.player.score, 200);
+    return;
+  }
+});
+
 test("death is final, keeps the score and shows on the dead list", async () => {
   const { cookie } = await join();
   const died = await call("play", { odds: 0.00000001 }, { cookie });
@@ -79,9 +90,20 @@ test("20 simultaneous requests save exactly one round", async () => {
   assert.equal(all.filter((r) => r.status === 200).length, 1);
 });
 
-test("a known device gets its player back without a cookie, alive or dead", async () => {
+test("a matching device never gets someone's living player", async () => {
   const { cookie } = await join();
-  assert.equal((await call("state", { device: "phone" })).cookie, cookie);
+  assert.equal((await call("state", { device: "phone" })).body.player, null);
+  assert.notEqual((await join()).cookie, cookie);
+});
+
+test("too many new players from one network are refused", async () => {
+  const limited = { ...env, JOIN_LIMIT: { limit: async () => ({ success: false }) } };
+  const request = new Request("http://localhost/api/join", { method: "POST", body: JSON.stringify({ nickname: "Ana", device: "phone" }) });
+  assert.equal((await worker.fetch(request, limited)).status, 429);
+});
+
+test("a device that has died stays dead without a cookie", async () => {
+  const { cookie } = await join();
   await call("play", { odds: 0.00000001 }, { cookie });
   const again = await call("join", { nickname: "Novi", device: "phone" });
   assert.equal(again.cookie, cookie);
@@ -98,7 +120,7 @@ test("bad input is refused", async () => {
   const { cookie } = await join();
   for (const odds of [0, -1, 1.1, 0.000000001, "0.5", null])
     assert.equal((await call("play", { odds }, { cookie })).status, 400, String(odds));
-  for (const nickname of ["", "   ", "x".repeat(21), 5])
+  for (const nickname of ["", "   ", "\u200b", "x".repeat(21), 5])
     assert.equal((await call("join", { nickname, device: "new" })).status, 400, String(nickname));
   assert.equal((await call("state", {})).status, 400);
   assert.equal((await call("play", { odds: 0.5 })).status, 404);

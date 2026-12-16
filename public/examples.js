@@ -1,43 +1,67 @@
-// [probability, text that follows "Otprilike kao šansa da"]. All are calculated, not looked up.
+// [probability, text that follows "kao šansa da"]. Estimates, from:
+// - car into a wall: Joksch model, risk of death = (speed in mph / 71)^4
+// - pedestrian: AAA Foundation 2011 (death risk 10/25/50/75/90 % at 23/32/42/50/58 mph)
+// - avalanche: JAMA Network Open 2024, Switzerland 1981-2020
+// - cardiac arrest outside hospital: EuReCa TWO, Europe 2017
+// - plane accident: NTSB, US airlines 1983-2000; one flight: MIT, 2018-2022
+// - lightning: US National Weather Service; skydiving: USPA 2025; Everest: PLOS ONE 2020
+// - Croatian roads: 261 deaths in 2025 (MUP, DZS), about 3.87 million people
+// - Ebola: meta-analysis of outbreaks 1976-2022; 1918 flu: CDC; anaesthesia: RCoA
+// - golf: National Hole-in-One Registry; lottery and birthdays: calculated
+const wall = (kmh) => 1 - (kmh / 1.609344 / 71) ** 4;
+
 export const EXAMPLES = [
-  [1 - 2 ** -30, "u 30 bacanja novčića barem jednom padne glava"],
-  [1 - 2 ** -10, "u 10 bacanja novčića barem jednom padne glava"],
-  [364 / 365, "dvoje slučajnih ljudi nema rođendan istog dana"],
-  [35 / 36, "na dvije kockice ne padnu dvije šestice"],
-  [48 / 52, "iz špila od 52 karte ne izvučeš asa"],
-  [5 / 6, "na kockici ne padne šestica"],
-  [3 / 4, "iz špila od 52 karte ne izvučeš herc"],
-  [2 / 3, "na kockici padne barem trojka"],
-  [0.5073, "među 23 ljudi dvoje slavi rođendan istog dana"],
-  [1 / 2, "pogodiš na koju će stranu pasti novčić"],
-  [1 / 3, "na kockici padne jedinica ili dvojka"],
-  [1 / 4, "dvaput zaredom padne glava"],
-  [1 / 6, "na kockici padne šestica"],
-  [1 / 10, "pogodiš zadnju znamenku nečijeg broja telefona"],
-  [4 / 52, "iz špila od 52 karte izvučeš asa"],
-  [1 / 36, "na dvije kockice padnu dvije šestice"],
-  [1 / 52, "pogodiš koju ćeš kartu izvući iz špila od 52"],
-  [1 / 100, "pogodiš broj od 1 do 100"],
-  [1 / 216, "na tri kockice padnu tri šestice"],
-  [1 / 365, "slučajni prolaznik ima rođendan istog dana kao ti"],
-  [1 / 1024, "deset puta zaredom padne glava"],
-  [1 / 1296, "na četiri kockice padnu četiri šestice"],
-  [624 / 2598960, "u pet podijeljenih karata dobiješ četiri iste"],
-  [1 / 7776, "na pet kockica padne pet šestica"],
-  [1 / 10000, "iz prve pogodiš nečiji nasumični PIN od 4 znamenke"],
-  [1 / 46656, "na šest kockica padne šest šestica"],
-  [40 / 2598960, "u pet podijeljenih karata dobiješ skalu u boji"],
-  [1 / 279936, "sedam puta zaredom padne šestica"],
-  [4 / 2598960, "u pet podijeljenih karata dobiješ kraljevsku skalu"],
-  [1 / 1000000, "iz prve pogodiš nasumični kod od 6 znamenki"],
+  [1 - 1 / 13.7e6, "preživiš let putničkim avionom"],
+  [1 - 0.46e-5, "preživiš skok padobranom"],
+  [1 - 261 / 3.87e6, "preživiš godinu dana na hrvatskim cestama"],
+  [0.99, "preživiš uspon na Everest"],
+  [0.975, "preživiš španjolsku gripu 1918. godine"],
+  [0.95, "preživiš nesreću putničkog aviona"],
+  [wall(60), "preživiš ako se autom zabiješ u zid pri 60 na sat"],
+  [0.91, "preživiš lavinu ako te otkopaju u prvih 10 minuta"],
+  [0.9, "preživiš udar groma"],
+  [0.9, "preživiš ako te kao pješaka udari auto pri 37 na sat"],
+  [wall(80), "preživiš ako se autom zabiješ u zid pri 80 na sat"],
+  [0.75, "preživiš ako te kao pješaka udari auto pri 51 na sat"],
+  [0.7, "preživiš velike boginje"],
+  [0.62, "preživiš Titanic s kartom prvog razreda"],
+  [wall(90), "preživiš ako se autom zabiješ u zid pri 90 na sat"],
+  [0.53, "preživiš kad te zatrpa lavina"],
+  [0.5, "preživiš ako te kao pješaka udari auto pri 68 na sat"],
+  [wall(100), "preživiš ako se autom zabiješ u zid pri 100 na sat"],
+  [0.39, "preživiš ebolu"],
+  [0.33, "muškarac iz prvog razreda preživi Titanic"],
+  [0.31, "preživiš lavinu ako te otkopaju nakon 10 do 30 minuta"],
+  [0.25, "preživiš Titanic s kartom trećeg razreda"],
+  [0.25, "preživiš ako te kao pješaka udari auto pri 80 na sat"],
+  [0.16, "muškarac iz trećeg razreda preživi Titanic"],
+  [wall(110), "preživiš ako se autom zabiješ u zid pri 110 na sat"],
+  [0.1, "preživiš ako te kao pješaka udari auto pri 93 na sat"],
+  [0.08, "preživiš srčani zastoj izvan bolnice"],
+  [0.08, "muškarac iz drugog razreda preživi Titanic"],
+  [0.025, "umreš od španjolske gripe 1918. godine"],
+  [0.015, "slučajni prolaznik ima prirodno crvenu kosu"],
+  [0.01, "pogineš na Everestu"],
+  [0.003, "se u jednom porodu rode jednojajčani blizanci"],
+  [1 / 365, "slučajni prolaznik ima rođendan isti dan kao ti"],
+  [1 / 1461, "je slučajni prolaznik rođen 29. veljače"],
+  [1 / 3000, "profesionalni golfer pogodi rupu jednim udarcem"],
+  [1 / 12500, "golfer amater pogodi rupu jednim udarcem"],
+  [261 / 3.87e6, "ove godine pogineš na hrvatskim cestama"],
+  [1e-5, "zdrava osoba umre od opće anestezije"],
+  [0.46e-5, "pogineš u jednom skoku padobranom"],
+  [1 / 1509000, "te ove godine udari grom"],
   [1 / 8145060, "jednim listićem pogodiš svih 6 brojeva u lotu 6 od 45"],
-  [1 / 15380937, "jednim listićem pogodiš svih 7 brojeva u lotu 7 od 39"],
-  [1 / 33554432, "dvadeset pet puta zaredom padne glava"],
-  [1 / 100000000, "iz prve pogodiš nasumičnu lozinku od 8 znamenki"],
+  [1 / 13.7e6, "pogineš u jednom letu putničkim avionom"],
+  [1 / 67e6, "golfer amater dvaput u istoj rundi pogodi rupu jednim udarcem"],
+  [1 / 139838160, "jednim listićem osvojiš glavni zgoditak na Eurojackpotu"],
 ];
 
-/** The two examples closest to the chosen odds, closest last. */
+// Log-odds, so 0.99 and 0.999 are as far apart as 0.01 and 0.001.
+const scale = (p) => Math.log(p / Math.max(1 - p, 1e-9));
+
+/** Example texts, closest to the chosen odds first. */
 export function closest(odds) {
-  const distance = ([p]) => Math.abs(Math.log(p / odds));
-  return [...EXAMPLES].sort((a, b) => distance(a) - distance(b)).slice(0, 2).reverse().map(([, text]) => text);
+  const distance = ([p]) => Math.abs(scale(p) - scale(odds));
+  return [...EXAMPLES].sort((a, b) => distance(a) - distance(b)).map(([, text]) => text);
 }

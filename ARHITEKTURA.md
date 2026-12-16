@@ -35,12 +35,14 @@ Zbog množenja je šansa da se dosegne neki iznos podjednaka za oprezne i za hra
 
 - Kolačić s nasumičnom oznakom: `HttpOnly`, `SameSite=Lax`, 400 dana, `Secure` preko HTTPS-a.
 - Otisak: `HMAC-SHA256(mreža + podaci o uređaju, DEVICE_SECRET)`. IPv6 se skraćuje na /64 blok.
-- Ako kolačića nema, a otisak je poznat, server vraća istog igrača, živog ili mrtvog.
+- Ako kolačića nema, a s tim otiskom je netko umro, server vraća tog mrtvog igrača.
+- Živi igrač nikad se ne vraća po otisku. Dva neznanca mogu imati isti otisak (isti mobitel, isti operater), pa bi jedan mogao ubiti igrača drugoga.
+- Najviše 10 novih igrača u minuti s jedne mreže (`JOIN_LIMIT`).
 
 ## API
 
 - `POST /api/state` `{ device }`: igrač i obje ljestvice (10 živih, 10 mrtvih)
-- `POST /api/join` `{ nickname, device }`: novi igrač, ili postojeći ako je uređaj poznat
+- `POST /api/join` `{ nickname, device }`: novi igrač, ili postojeći po kolačiću, ili mrtvi po otisku
 - `POST /api/play` `{ odds }`: runda
 
 ## Pokretanje
@@ -54,7 +56,10 @@ Ako se `DEVICE_SECRET` promijeni, igra zaboravlja sve otiske uređaja.
 ## Poznata ograničenja
 
 - Promjena mreže uz brisanje kolačića, drugi preglednik ili lažirani podaci o uređaju mogu dati novi život. Sljedeći korak bila bi prijava računom.
-- Dva jednaka mobitela na istoj mreži mogu biti prepoznata kao isti igrač.
+- Smrt na jednom mobitelu može blokirati jednak mobitel na istoj mreži, i kod mobilnog operatera.
+- Tko prije smrti otvori više privatnih prozora, može pripremiti više života.
+- Ograničenje od 10 igrača u minuti usporava skripte, ali ih ne zaustavlja.
+- Stranica o privatnosti još nema kontakt za brisanje podataka.
 - Prepoznavanje uređaja možda traži privolu prema pravilima EU-a. Provjeriti prije većeg oglašavanja.
 - Nadimci se ne provjeravaju. Neprimjerene treba ukloniti u Cloudflare sučelju.
 - Besplatni plan ima dnevna ograničenja.

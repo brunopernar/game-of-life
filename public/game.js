@@ -10,6 +10,8 @@ const formatScore = (score) =>
     ? score.toLocaleString("hr-HR", { maximumFractionDigits: score < 1000 ? 2 : 0 })
     : score.toLocaleString("hr-HR", { notation: "scientific", maximumFractionDigits: 2 });
 
+const PRESETS = [...Array.from({ length: 19 }, (_, i) => (i + 1) / 20), 0.33, 0.67].sort((a, b) => a - b);
+
 let player = null;
 let odds = 0.5;
 
@@ -74,6 +76,7 @@ function showGame() {
 
 /** Pass typed = true while the user is typing, so their text is not rewritten. */
 function setOdds(value, typed = false) {
+  value = Math.round(value * 1e8) / 1e8; // the server rounds the same way
   odds = value;
   const valid = value >= 1e-8 && value <= 1;
   $("confirm").disabled = !valid;
@@ -81,6 +84,7 @@ function setOdds(value, typed = false) {
     ? `${(value * 100).toLocaleString("hr-HR", { maximumFractionDigits: 6 })} %`
     : "Upiši broj od 0,00000001 do 1.";
   $("reward").textContent = valid ? formatScore(player.score / value) : "–";
+  $("example").textContent = valid ? `Otprilike kao šansa da ${closest(value)[0]}.` : "";
   if (!typed) $("odds").value = formatOdds(value);
   if (valid) {
     $("slider").value = Math.log10(value);
@@ -96,7 +100,7 @@ function say(text, className = "") {
 }
 
 async function reveal(chosen) {
-  const [first, second] = closest(chosen);
+  const [, first, second] = closest(chosen); // the closest one was already under the slider
   $("reveal").replaceChildren();
   $("reveal").className = "tense";
   show("reveal");
@@ -123,6 +127,23 @@ async function reveal(chosen) {
   next.focus();
 }
 
+for (const value of PRESETS) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.textContent = formatOdds(value);
+  button.onclick = () => setOdds(value);
+  $("presets").append(button);
+}
+// Labelled marks at 1, 0.1, 0.01..., small ones at the presets.
+for (const [value, label] of [...PRESETS.map((p) => [p, ""]), ...Array.from({ length: 9 }, (_, i) => [10 ** -i, formatOdds(10 ** -i)])]) {
+  const mark = document.createElement("span");
+  mark.style.left = `${(1 + Math.log10(value) / 8) * 100}%`;
+  mark.className = label && "labelled";
+  mark.append(document.createElement("b"));
+  mark.lastChild.textContent = label;
+  $("marks").append(mark);
+}
+
 $("slider").oninput = (e) => setOdds(Math.max(1e-8, Number((10 ** e.target.value).toPrecision(3))));
 $("odds").oninput = (e) => setOdds(Number(e.target.value.trim().replace(",", ".")), true);
 
@@ -130,11 +151,15 @@ $("join").onsubmit = async (e) => {
   e.preventDefault();
   try {
     await api("join", { nickname: $("nickname").value, device: device() });
-  } catch {
-    $("message").textContent = "Nije uspjelo. Nadimak mora imati od 1 do 20 znakova.";
+  } catch (e) {
+    $("message").textContent = {
+      bad_nickname: "Nadimak mora imati od 1 do 20 znakova i barem jedno slovo ili broj.",
+      too_many: "Previše novih igrača s tvoje mreže. Pokušaj za minutu.",
+    }[e.message] ?? "Igra trenutno nije dostupna. Pokušaj kasnije.";
     return;
   }
-  refresh();
+  await refresh();
+  if ($("join").hidden === false) $("message").textContent = "Za igru moraš dopustiti kolačiće.";
 };
 
 $("game").onsubmit = async (e) => {
@@ -146,7 +171,10 @@ $("game").onsubmit = async (e) => {
     ({ player } = await api("play", { odds: chosen }));
   } catch {
     // The round may or may not have been saved: ask the server.
-    return refresh();
+    $("confirm").disabled = false;
+    await refresh();
+    $("message").textContent ||= "Runda nije potvrđena. Provjeri svoje stanje prije nove runde.";
+    return;
   }
   reveal(chosen);
 };
