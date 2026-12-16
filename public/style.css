@@ -61,6 +61,16 @@ html[lang=hr] article[lang=en], html[lang=en] article[lang=hr] { display: none; 
 #sound { position: absolute; z-index: 1; top: .4rem; left: .75rem; margin: 0; padding: .35rem; border: 0; background: none; }
 #sound svg { display: block; width: 1.3rem; fill: none; stroke: var(--dim); stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
 #sound[aria-pressed=true] .off, #sound[aria-pressed=false] .on { display: none; }
+#share { position: relative; display: inline-flex; align-items: center; gap: .6rem; margin-top: 1rem; padding: .6rem 1.2rem; }
+#share svg { flex: none; width: 1.3rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+#share .check, #share.done .link-icon { display: none; }
+#share.done .check { display: inline; stroke: #1f7a33; stroke-dasharray: 24; animation: draw .35s both; }
+#share.done { animation: press .35s; }
+#copied { position: absolute; bottom: calc(100% + .6rem); left: 50%; padding: .25rem .8rem; border-radius: 1rem; background: var(--life); color: #0d0c0c; font-size: .9rem; white-space: nowrap; opacity: 0; transform: translate(-50%, .5rem) scale(.8); transition: opacity .2s, transform .25s cubic-bezier(.3, 1.6, .6, 1); pointer-events: none; }
+#copied::after { content: ""; position: absolute; top: 100%; left: 50%; margin-left: -.35rem; border: .35rem solid transparent; border-top-color: var(--life); }
+#share.done #copied { opacity: 1; transform: translate(-50%, 0); }
+@keyframes press { 40% { transform: scale(.94); } 75% { transform: scale(1.03); } }
+@keyframes draw { from { stroke-dashoffset: 24; } to { stroke-dashoffset: 0; } }
 /* The post runs down the left edge and stands on a base. */
 .lamp::before, .lamp::after { content: ""; position: absolute; left: -3px; width: 5px; top: 59px; bottom: 0; background: linear-gradient(90deg, #2b2725, var(--iron) 45%, #211e1c); }
 .lamp::after { left: -8px; width: 15px; top: auto; height: 14px; border-radius: 4px 4px 0 0; }

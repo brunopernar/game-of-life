@@ -57,7 +57,8 @@ Ako se `DEVICE_SECRET` promijeni, igra zaboravlja sve otiske uređaja.
 
 - **Priča:** prvo što vidi svaki živi ili novi igrač pri otvaranju igre. Dodir prikazuje cijeli tekst odjednom.
 - **Ime, igra, otkrivanje, ljestvica.** Mrtvi igrač odmah vidi ljestvicu.
-- **Zvuk:** otkucaji i disanje tijekom otkrivanja nastaju u pregledniku (`public/sound.js`). Gumb gore lijevo ih gasi. Promptovi za snimljene zvukove su u `elevenlabs-zvukovi.txt`.
+- **Zvuk:** otkucaji i disanje tijekom otkrivanja nastaju u pregledniku (`public/sound.js`). Gumb gore lijevo ih gasi. Popis i promptovi za ambijentalne zvukove su u `elevenlabs-zvukovi.txt`.
+- **Dijeljenje:** gumb na ljestvici kopira poveznicu na igru.
 - **Jezik:** prekidač HR/EN gore desno, početno hrvatski. Tekstovi su u `public/i18n.js`, a primjeri u `public/examples.js`.
 
 ## Testni način

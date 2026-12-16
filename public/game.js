@@ -226,6 +226,21 @@ $("game").onsubmit = async (e) => {
 };
 
 $("show-board").onclick = () => refresh(true);
+let copiedTimer;
+$("share").onclick = async () => {
+  const link = `${location.origin}/`;
+  // If the browser refuses to copy, the bubble shows the link itself.
+  const copied = await navigator.clipboard.writeText(link).then(() => true, () => false);
+  $("copied").textContent = copied ? t("copied") : link;
+  $("share").classList.remove("done");
+  void $("share").offsetWidth; // restarts the animation on repeated clicks
+  $("share").classList.add("done");
+  clearTimeout(copiedTimer);
+  copiedTimer = setTimeout(() => {
+    $("share").classList.remove("done");
+    $("copied").textContent = "";
+  }, copied ? 2000 : 8000);
+};
 $("retry").onclick = async () => {
   await api("reset", {}).catch(() => {});
   refresh();
